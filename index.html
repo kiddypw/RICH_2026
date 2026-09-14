@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apple iOS 操作手勢互動練習手冊</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            iosBg: '#0f172a',
+            iosCard: '#1e293b',
+            iosBlue: '#007AFF',
+            iosGreen: '#34C759',
+            iosOrange: '#FF9500',
+            iosRed: '#FF3B30',
+            iosGray: '#8E8E93',
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Segoe UI"', 'Roboto', 'Inter', 'sans-serif'],
+          },
+          animation: {
+            'wiggle': 'wiggle 0.25s ease-in-out infinite',
+            'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'bounce-slight': 'bounceSlight 1.5s infinite',
+          },
+          keyframes: {
+            wiggle: {
+              '0%, 100%': { transform: 'rotate(-1.5deg)' },
+              '50%': { transform: 'rotate(1.5deg)' },
+            },
+            bounceSlight: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-6px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 防止選取與捲動干擾觸控模擬 */
+    .no-select {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    
+    /* 仿 iOS 毛玻璃效果 */
+    .ios-blur {
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      background-color: rgba(30, 41, 59, 0.75);
+    }
+    
+    .ios-sheet-blur {
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      background-color: rgba(15, 23, 42, 0.85);
+    }
+
+    /* 手勢軌跡動畫 */
+    .touch-dot {
+      pointer-events: none;
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(0, 122, 255, 0.75) 0%, rgba(0, 122, 255, 0.1) 70%, transparent 100%);
+      transition: opacity 0.3s ease;
+      z-index: 9999;
+    }
+
+    /* 隱藏原生捲軸但保留捲動功能 */
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased flex flex-col no-select">
+
+  <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-md sticky top-0 z-40 px-4 py-3 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center space-x-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/20">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
+            iOS 手勢互動體驗教室
+            <span class="text-[10px] font-semibold tracking-wider bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded-full border border-blue-500/30">Interactive</span>
+          </h1>
+          <p class="text-xs text-slate-400">支援手機觸控、平板與電腦滑鼠拖曳模擬練習</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="inline-flex p-1 bg-slate-800 rounded-xl border border-slate-700/60 text-xs font-medium">
+          <button id="btnTabPractice" onclick="switchMainTab('practice')" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white transition-all shadow-sm">
+            🎯 闖關練習挑戰
+          </button>
+          <button id="btnTabSandbox" onclick="switchMainTab('sandbox')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition-all">
+            📱 自由沙盒體驗
+          </button>
+          <button id="btnTabGuide" onclick="switchMainTab('guide')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition-all">
+            📋 手勢對照總表
+          </button>
+        </div>
+
+        <button id="btnSoundToggle" onclick="toggleSound()" class="p-2 rounded-xl bg-slate-800 border border-slate-700/60 text-slate-300 hover:text-white hover:bg-slate-700 transition" title="切換音效">
+          <span id="soundIcon">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    
+    <!-- 左側 / 手機模擬實機區域 (5 columns on large screen) -->
+    <section class="lg:col-span-5 flex flex-col items-center justify-center w-full">
+      <!-- 提示條 -->
+      <div class="mb-3 w-full max-w-[360px] flex items-center justify-between px-3 py-1.5 bg-slate-900/80 border border-slate-800 rounded-xl text-xs text-slate-400">
+        <span class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          手勢模擬偵測運作中
+        </span>
+        <button onclick="resetSimulator()" class="text-blue-400 hover:text-blue-300 transition flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+          重置畫面
+        </button>
+      </div>
+
+      <div class="relative w-full max-w-[360px] aspect-[9/19.5] rounded-[52px] p-3.5 bg-gradient-to-b from-slate-700 via-slate-800 to-slate-900 shadow-2xl shadow-blue-950/40 border-4 border-slate-600/60 ring-1 ring-white/10 select-none">
+        
+        <!-- 機身側邊物理按鈕造型裝飾 -->
+        <div class="absolute -left-[7px] top-24 w-[3px] h-10 bg-slate-600 rounded-l"></div>
+        <div class="absolute -left-[7px] top-38 w-[3px] h-12 bg-slate-600 rounded-l"></div>
+        <div class="absolute -left-[7px] top-54 w-[3px] h-12 bg-slate-600 rounded-l"></div>
+        <div class="absolute -right-[7px] top-32 w-[3px] h-16 bg-slate-600 rounded-r"></div>
+
+        <!-- 螢幕視窗主體 -->
+        <div id="phoneScreen" class="relative w-full h-full bg-slate-950 rounded-[42px] overflow-hidden flex flex-col cursor-crosshair border border-slate-800/80">
+          
+          <!-- 手勢軌跡與指引特效層 -->
+          <div id="gestureTrail" class="absolute inset-0 pointer-events-none z-50"></div>
+
+          <div id="statusBar" onclick="handleStatusBarClick()" class="absolute top-0 left-0 right-0 h-11 px-6 flex items-center justify-between text-[11px] font-semibold text-white z-40 transition hover:bg-white/5" title="點擊狀態列可觸發『快速返回頂端』">
+            <span id="clockText">09:41</span>
+            <!-- 動態島 (Dynamic Island) -->
+            <div id="dynamicIsland" class="w-24 h-6 bg-black rounded-full flex items-center justify-between px-2.5 transition-all duration-300 hover:scale-105 shadow-inner">
+              <span class="w-2 h-2 rounded-full bg-indigo-500/80"></span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            </div>
+            <!-- 右上狀態圖示 (Wi-Fi, 電池) -->
+            <div class="flex items-center space-x-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98A16.88 16.88 0 0012 4z"/></svg>
+              <div class="w-5 h-2.5 border border-white rounded-sm p-0.5 flex items-center">
+                <div class="h-full w-3/4 bg-white rounded-xs"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 螢幕頂部觸發區域提示 (通知中心 / 控制中心 下拉觸發區) -->
+          <div class="absolute top-0 left-0 right-0 h-10 flex z-30 pointer-events-none opacity-0 hover:opacity-100 transition-opacity">
+            <div class="flex-1 bg-amber-500/10 border-b border-amber-500/20 text-[10px] text-amber-300 flex items-center justify-start pl-4">
+              ↓ 左/中：通知中心
+            </div>
+            <div class="w-28 bg-transparent"></div>
+            <div class="flex-1 bg-cyan-500/10 border-b border-cyan-500/20 text-[10px] text-cyan-300 flex items-center justify-end pr-4">
+              ↓ 右上：控制中心
+            </div>
+          </div>
+
+          <div id="screenViewport" class="relative flex-1 w-full h-full overflow-hidden transition-transform duration-300">
+
+            <!-- 1. 主畫面桌面 (Home Screen View) -->
+            <div id="homeScreen" class="absolute inset-0 pt-14 pb-12 px-4 flex flex-col justify-between transition-all duration-300 bg-gradient-to-b from-indigo-950/60 via-slate-900 to-slate-950">
+              
+              <!-- Spotlight 觸發區提示 -->
+              <div class="text-center py-1">
+                <span class="text-[11px] text-slate-400 bg-slate-800/60 px-3 py-1 rounded-full border border-slate-700/40 inline-flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                  螢幕中央下拉啟動 Spotlight 搜尋
+                </span>
+              </div>
+
+              <!-- 主畫面小工具 (Widget) -->
+              <div id="weatherWidget" class="bg-gradient-to-br from-blue-600/40 to-indigo-700/30 p-3.5 rounded-3xl border border-white/10 shadow-lg backdrop-blur-md">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <div class="text-xs text-slate-300 font-medium">台北市</div>
+                    <div class="text-2xl font-bold text-white mt-0.5">26°</div>
+                  </div>
+                  <span class="text-2xl">⛅</span>
+                </div>
+                <div class="text-[11px] text-slate-300 mt-2">今日多雲時晴 · 最高 29° 最低 23°</div>
+              </div>
+
+              <!-- App 圖示格網 (App Grid) -->
+              <div id="appGrid" class="grid grid-cols-4 gap-3.5 my-auto px-1">
+                <!-- App: 備忘錄 (可體驗文字編輯手勢) -->
+                <div class="app-icon-item flex flex-col items-center cursor-pointer group" onclick="launchApp('notes')">
+                  <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-amber-400 p-2.5 flex items-center justify-center shadow-lg transition active:scale-90 group-hover:ring-2 ring-white/40">
+                    <span class="text-2xl">📝</span>
+                  </div>
+                  <span class="text-[11px] text-white mt-1 font-medium tracking-tight">備忘錄</span>
+                </div>
+
+                <!-- App: 相簿 -->
+                <div class="app-icon-item flex flex-col items-center cursor-pointer group" onclick="launchApp('photos')">
+                  <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-pink-500 via-purple-500 to-amber-400 p-2.5 flex items-center justify-center shadow-lg transition active:scale-90 group-hover:ring-2 ring-white/40">
+                    <span class="text-2xl">🌄</span>
+                  </div>
+                  <span class="text-[11px] text-white mt-1 font-medium tracking-tight">相簿</span>
+                </div>
+
+                <!-- App: Safari 瀏覽器 -->
+                <div class="app-icon-item flex flex-col items-center cursor-pointer group" onclick="launchApp('safari')">
+                  <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-white p-2.5 flex items-center justify-center shadow-lg transition active:scale-90 group-hover:ring-2 ring-white/40">
+                    <span class="text-2xl">🧭</span>
+                  </div>
+                  <span class="text-[11px] text-white mt-1 font-medium tracking-tight">Safari</span>
+                </div>
+
+                <!-- App: 設定 -->
+                <div class="app-icon-item flex flex-col items-center cursor-pointer group" onclick="launchApp('settings')">
+                  <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-slate-600 p-2.5 flex items-center justify-center shadow-lg transition active:scale-90 group-hover:ring-2 ring-white/40">
+                    <span class="text-2xl">⚙️</span>
+                  </div>
+                  <span class="text-[11px] text-white mt-1 font-medium tracking-tight">設定</span>
+                </div>
+              </div>
+
+              <!-- 主畫面底部 Dock 欄位 -->
+              <div class="bg-white/15 backdrop-blur-xl rounded-[28px] p-2.5 flex justify-around items-center border border-white/20 shadow-xl">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-500 flex items-center justify-center text-xl shadow cursor-pointer active:scale-90 transition" onclick="showFeedbackToast('撥打電話功能')">📞</div>
+                <div class="w-11 h-11 rounded-2xl bg-blue-500 flex items-center justify-center text-xl shadow cursor-pointer active:scale-90 transition" onclick="showFeedbackToast('簡訊訊息功能')">💬</div>
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-pink-500 to-rose-600 flex items-center justify-center text-xl shadow cursor-pointer active:scale-90 transition" onclick="launchApp('music')">🎵</div>
+                <div class="w-11 h-11 rounded-2xl bg-slate-700 flex items-center justify-center text-xl shadow cursor-pointer active:scale-90 transition" onclick="showFeedbackToast('相機快速啟動')">📷</div>
+              </div>
+            </div>
+
+            <div id="appView" class="absolute inset-0 pt-12 pb-10 bg-slate-900 flex flex-col transition-all duration-300 translate-y-full opacity-0 z-10">
+              
+              <!-- App 頂部工具列 -->
+              <div class="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between bg-slate-900/90">
+                <button onclick="handleBackGesture()" class="text-blue-400 text-xs flex items-center gap-1 font-medium active:opacity-60">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                  <span id="appBackLabel">主畫面</span>
+                </button>
+                <span id="currentAppTitle" class="text-xs font-semibold text-white">備忘錄 - 文字手勢練習</span>
+                <span class="text-xs text-slate-500">完成</span>
+              </div>
+
+              <!-- App 主體滾動內容 (支援返回頂部測試) -->
+              <div id="appContentScroll" class="flex-1 overflow-y-auto p-4 space-y-4 text-xs text-slate-300 hide-scrollbar">
+                <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-amber-200 text-[11px] leading-relaxed">
+                  💡 <b>文字手勢演練區：</b>
+                  <ul class="list-disc list-inside mt-1 space-y-0.5 text-slate-300">
+                    <li>雙擊文字：快速反白單字</li>
+                    <li>長按空白鍵：滑動移動游標</li>
+                    <li>三指捏合/張開：複製/貼上</li>
+                  </ul>
+                </div>
+
+                <!-- 模擬可編輯文字區塊 -->
+                <div class="relative">
+                  <label class="block text-[11px] text-slate-400 mb-1">文字編輯游標體驗：</label>
+                  <div id="editableTextContainer" class="p-3 bg-slate-800 rounded-xl border border-slate-700 min-h-[90px] text-sm text-slate-100 select-text leading-relaxed tracking-wide">
+                    Apple iOS 提供了強大多點觸控手勢。雙擊選取這個詞彙，使用三指捏合進行複製。
+                  </div>
+                </div>
+
+                <!-- 模擬長頁面以測試 Scroll to Top -->
+                <div class="space-y-2 pt-2 border-t border-slate-800 text-[11px] text-slate-400">
+                  <p class="font-medium text-slate-300">向下滾動此內容，再點擊「頂部時間狀態列」可一鍵直達頂端：</p>
+                  <div class="p-2.5 bg-slate-800/60 rounded-lg">文章段落 1：iOS 原生手勢讓大螢幕操作輕鬆流暢。</div>
+                  <div class="p-2.5 bg-slate-800/60 rounded-lg">文章段落 2：左側邊緣向右滑動，即可順暢返回前頁。</div>
+                  <div class="p-2.5 bg-slate-800/60 rounded-lg">文章段落 3：底部長條滑動可無縫切換相鄰 App。</div>
+                  <div class="p-2.5 bg-slate-800/60 rounded-lg">文章段落 4：掌握三指手勢能讓文字編輯事半功倍！</div>
+                </div>
+              </div>
+
+              <!-- 模擬虛擬鍵盤與空白鍵游標移動條 -->
+              <div id="virtualKeyboard" class="bg-slate-950 border-t border-slate-800 p-2 text-center">
+                <div class="text-[10px] text-slate-400 mb-1">虛擬觸控板測試：長按空白鍵並左右拖曳移動游標</div>
+                <div class="flex justify-center">
+                  <button id="spaceKeyBtn" class="w-48 py-2.5 bg-slate-800 hover:bg-slate-700 active:bg-blue-600 rounded-lg text-xs font-semibold text-slate-200 border border-slate-700 transition select-none flex items-center justify-center gap-2">
+                    <span>空白鍵 (Space)</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="appSwitcherOverlay" class="absolute inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 transition-all duration-300 opacity-0 pointer-events-none z-20">
+              <div class="w-full flex flex-col items-center">
+                <div class="text-xs text-blue-400 font-semibold mb-3 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-blue-400 animate-ping"></span>
+                  多工切換器 (App Switcher)
+                </div>
+                
+                <!-- 卡片滾動列 -->
+                <div class="flex items-center gap-4 overflow-x-auto max-w-full py-2 px-4 hide-scrollbar">
+                  <!-- 卡片 1: 備忘錄 -->
+                  <div onclick="selectSwitcherApp('notes')" class="w-44 h-64 bg-slate-800 rounded-3xl p-3 border border-slate-700 shadow-2xl flex flex-col justify-between cursor-pointer hover:border-blue-500 transition group hover:scale-105 shrink-0">
+                    <div class="flex items-center gap-2">
+                      <span class="text-base">📝</span>
+                      <span class="text-xs font-bold text-white">備忘錄</span>
+                    </div>
+                    <div class="text-[10px] text-slate-400 p-2 bg-slate-900 rounded-xl">文字手勢練習工作區</div>
+                    <button class="text-[10px] text-blue-400 group-hover:underline">點擊切換進入</button>
+                  </div>
+
+                  <!-- 卡片 2: Safari -->
+                  <div onclick="selectSwitcherApp('safari')" class="w-44 h-64 bg-slate-800 rounded-3xl p-3 border border-slate-700 shadow-2xl flex flex-col justify-between cursor-pointer hover:border-blue-500 transition group hover:scale-105 shrink-0">
+                    <div class="flex items-center gap-2">
+                      <span class="text-base">🧭</span>
+                      <span class="text-xs font-bold text-white">Safari</span>
+                    </div>
+                    <div class="text-[10px] text-slate-400 p-2 bg-slate-900 rounded-xl">蘋果官方手勢規格總覽</div>
+                    <button class="text-[10px] text-blue-400 group-hover:underline">點擊切換進入</button>
+                  </div>
+                </div>
+                <div class="text-[10px] text-slate-400 mt-3">輕點卡片開啟，或向上滑出關閉 App</div>
+              </div>
+            </div>
+
+            <div id="controlCenterOverlay" class="absolute inset-0 ios-sheet-blur p-5 pt-14 flex flex-col justify-between transition-all duration-300 -translate-y-full opacity-0 pointer-events-none z-30">
+              <div>
+                <div class="flex justify-between items-center mb-4">
+                  <span class="text-xs font-bold tracking-wider text-slate-400 uppercase">控制中心 (Control Center)</span>
+                  <button onclick="closeSheet('controlCenter')" class="text-xs text-slate-400 hover:text-white">✕ 關閉</button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <!-- 通訊模組 -->
+                  <div class="bg-slate-800/80 rounded-2xl p-3 grid grid-cols-2 gap-2 border border-white/10">
+                    <button class="p-2 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow">📡</button>
+                    <button class="p-2 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow">📶</button>
+                    <button class="p-2 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow">🌐</button>
+                    <button class="p-2 rounded-xl bg-slate-700 text-slate-300 flex items-center justify-center">✈️</button>
+                  </div>
+                  <!-- 播放音樂模組 -->
+                  <div class="bg-slate-800/80 rounded-2xl p-3 border border-white/10 flex flex-col justify-between">
+                    <div class="text-[11px] text-slate-300 font-medium">現正播放</div>
+                    <div class="text-[10px] text-slate-400 truncate">Apple Music · Swift Sound</div>
+                    <div class="flex justify-around text-sm"><span>⏮</span><span>▶️</span><span>⏭</span></div>
+                  </div>
+                  <!-- 亮度調節與音量 -->
+                  <div class="bg-slate-800/80 rounded-2xl p-3 border border-white/10 flex items-center justify-around">
+                    <div class="w-8 h-20 bg-slate-700 rounded-xl overflow-hidden relative flex flex-col justify-end p-1">
+                      <div class="w-full bg-white rounded-lg h-3/4"></div>
+                    </div>
+                    <div class="w-8 h-20 bg-slate-700 rounded-xl overflow-hidden relative flex flex-col justify-end p-1">
+                      <div class="w-full bg-blue-500 rounded-lg h-1/2"></div>
+                    </div>
+                  </div>
+                  <!-- 手電筒與計時器 -->
+                  <div class="grid grid-cols-2 gap-2">
+                    <button class="bg-slate-800/80 rounded-2xl flex items-center justify-center text-xl border border-white/10 active:bg-blue-600">🔦</button>
+                    <button class="bg-slate-800/80 rounded-2xl flex items-center justify-center text-xl border border-white/10 active:bg-blue-600">⏱</button>
+                    <button class="bg-slate-800/80 rounded-2xl flex items-center justify-center text-xl border border-white/10 active:bg-blue-600">🧮</button>
+                    <button class="bg-slate-800/80 rounded-2xl flex items-center justify-center text-xl border border-white/10 active:bg-blue-600">📸</button>
+                  </div>
+                </div>
+              </div>
+              <div class="text-center text-[10px] text-slate-400 pb-4">從底部向上滑動以關閉控制中心</div>
+            </div>
+
+            <div id="spotlightOverlay" class="absolute inset-0 bg-slate-950/85 backdrop-blur-md pt-16 px-4 flex flex-col transition-all duration-300 -translate-y-full opacity-0 pointer-events-none z-30">
+              <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700 rounded-2xl px-3 py-2.5 shadow-lg">
+                <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input type="text" placeholder="搜尋 App、聯絡人、設定與網頁..." class="bg-transparent text-xs text-white placeholder-slate-400 flex-1 outline-none">
+                <button onclick="closeSheet('spotlight')" class="text-xs text-blue-400">取消</button>
+              </div>
+              <div class="mt-4 space-y-2">
+                <div class="text-[11px] font-bold text-slate-400">建議搜尋</div>
+                <div class="flex flex-wrap gap-2 text-xs">
+                  <span class="px-2.5 py-1 bg-slate-800 rounded-lg text-slate-300">天氣</span>
+                  <span class="px-2.5 py-1 bg-slate-800 rounded-lg text-slate-300">行事曆</span>
+                  <span class="px-2.5 py-1 bg-slate-800 rounded-lg text-slate-300">匯率計算</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="notificationCenterOverlay" class="absolute inset-0 ios-sheet-blur pt-14 px-4 flex flex-col justify-between transition-all duration-300 -translate-y-full opacity-0 pointer-events-none z-30">
+              <div>
+                <div class="flex justify-between items-center mb-3">
+                  <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">通知中心 (Notifications)</span>
+                  <button onclick="closeSheet('notificationCenter')" class="text-xs text-slate-400 hover:text-white">✕ 關閉</button>
+                </div>
+                <div class="space-y-2.5">
+                  <div class="p-3 bg-slate-800/80 rounded-2xl border border-white/10 text-xs shadow-md">
+                    <div class="flex justify-between text-slate-400 text-[10px] mb-1">
+                      <span class="font-semibold text-slate-200">行事曆</span>
+                      <span>10 分鐘前</span>
+                    </div>
+                    <div class="font-bold text-white">下午 2:00 iOS 手勢操作線上複習</div>
+                    <div class="text-slate-300 text-[11px] mt-0.5">請準備好你的 iPhone 進行手勢操作體驗</div>
+                  </div>
+                  <div class="p-3 bg-slate-800/80 rounded-2xl border border-white/10 text-xs shadow-md">
+                    <div class="flex justify-between text-slate-400 text-[10px] mb-1">
+                      <span class="font-semibold text-slate-200">提醒事項</span>
+                      <span>1 小時前</span>
+                    </div>
+                    <div class="font-bold text-white">練習三指複製與貼上手勢</div>
+                  </div>
+                </div>
+              </div>
+              <div class="text-center text-[10px] text-slate-400 pb-4">從底部向上滑動以收合通知中心</div>
+            </div>
+
+          </div>
+
+          <div id="homeBarContainer" class="absolute bottom-0 left-0 right-0 h-9 flex items-center justify-center z-40 cursor-grab active:cursor-grabbing hover:bg-white/5 transition" title="iOS 核心導覽條 (Home Bar)">
+            <div id="homeBar" class="w-36 h-1.5 bg-white/80 rounded-full shadow-md transition-all duration-200 pointer-events-none"></div>
+          </div>
+
+          <!-- 互動回饋 Toast 提示泡泡 -->
+          <div id="gestureToast" class="absolute top-16 left-1/2 -translate-x-1/2 px-4 py-2 bg-slate-900/90 border border-blue-500/50 text-blue-300 text-xs font-semibold rounded-2xl shadow-xl backdrop-blur-md opacity-0 transition-all duration-300 pointer-events-none z-50 flex items-center gap-2">
+            <span id="toastIcon">✨</span>
+            <span id="toastMsg">手勢已觸發</span>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="lg:col-span-7 flex flex-col gap-5 w-full">
+      
+      <!-- 練習模式面板 (Practice Challenge View) -->
+      <div id="panelPractice" class="space-y-4">
+        
+        <!-- 當前關卡卡片 -->
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl relative overflow-hidden">
+          <div class="absolute -right-6 -top-6 w-32 h-32 bg-blue-600/10 rounded-full blur-2xl pointer-events-none"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span id="questBadge" class="text-xs font-bold px-2.5 py-1 bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-lg">
+                關卡 1 / 8
+              </span>
+              <span id="questCategory" class="text-xs text-slate-400 font-medium">系統核心導覽</span>
+            </div>
+            <!-- 完成度進度條 -->
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-400">總進度</span>
+              <div class="w-24 h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700/50">
+                <div id="questProgressBar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-400 w-1/8 transition-all duration-500"></div>
+              </div>
+              <span id="questPercentText" class="text-xs font-bold text-slate-200">12%</span>
+            </div>
+          </div>
+
+          <!-- 關卡標題與手勢說明 -->
+          <h2 id="questTitle" class="text-xl sm:text-2xl font-bold text-white mb-2 flex items-center gap-2">
+            返回主畫面 (Home)
+          </h2>
+          <p id="questDesc" class="text-sm text-slate-300 leading-relaxed mb-4">
+            在任何開啟的 App 內，由螢幕底部橫條（Home Bar）<b>快速向上滑動</b>，即可順暢回到桌面。
+          </p>
+
+          <!-- 動作指引視覺圖解 -->
+          <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-4 flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <div id="questGestureIcon" class="w-12 h-12 rounded-2xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-2xl">
+                ⬆️
+              </div>
+              <div>
+                <div class="text-xs text-slate-400">手勢要求</div>
+                <div id="questGestureRule" class="text-sm font-semibold text-slate-100">從螢幕底線快速向上滑過</div>
+              </div>
+            </div>
+            <button onclick="playGestureDemonstration()" class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded-xl transition border border-slate-600 flex items-center gap-1.5 shadow-sm">
+              <span>▶️</span> 播放示範軌跡
+            </button>
+          </div>
+
+          <!-- 關卡切換按鈕組 -->
+          <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+            <button onclick="prevQuest()" id="btnPrevQuest" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition disabled:opacity-30 disabled:pointer-events-none">
+              ← 上一關
+            </button>
+            <div class="flex items-center gap-2">
+              <button onclick="skipQuest()" class="px-3 py-2 rounded-xl hover:bg-slate-800 text-xs text-slate-400 transition">
+                跳過
+              </button>
+              <button onclick="nextQuest()" id="btnNextQuest" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white shadow-lg shadow-blue-600/30 transition flex items-center gap-1.5">
+                下一關 →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl">
+          <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+            <span>🎯</span> 所有手勢任務清單 (點選可直接練習)
+          </h3>
+          <div id="questListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- 動態注入各關卡清單按鈕 -->
+          </div>
+        </div>
+
+      </div>
+
+      <div id="panelSandbox" class="hidden space-y-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
+          <h2 class="text-lg font-bold text-white mb-2 flex items-center gap-2">
+            📱 自由沙盒體驗模式 (Free Play)
+          </h2>
+          <p class="text-xs text-slate-300 leading-relaxed mb-4">
+            在左側模擬手機上自由體驗所有 iOS 手勢。你可以開啟不同 App、滑動底線切換分頁、下拉呼叫控制中心，或是長按圖示。
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 bg-slate-800/70 border border-slate-700/60 rounded-2xl space-y-1">
+              <div class="font-bold text-blue-400 flex items-center gap-1.5">
+                <span>🔄</span> 多工與底線手勢
+              </div>
+              <p class="text-slate-300">底部向上輕滑：返回主畫面</p>
+              <p class="text-slate-300">底部向上滑並停頓：呼叫 App Switcher</p>
+              <p class="text-slate-300">底線左右滑動：快速在相鄰 App 間切換</p>
+            </div>
+
+            <div class="p-3 bg-slate-800/70 border border-slate-700/60 rounded-2xl space-y-1">
+              <div class="font-bold text-indigo-400 flex items-center gap-1.5">
+                <span>⚡</span> 系統面板下拉
+              </div>
+              <p class="text-slate-300">右上角往下刷：開啟控制中心</p>
+              <p class="text-slate-300">頂部左/中往下刷：開啟通知中心</p>
+              <p class="text-slate-300">桌面中央往下刷：開啟 Spotlight 搜尋</p>
+            </div>
+
+            <div class="p-3 bg-slate-800/70 border border-slate-700/60 rounded-2xl space-y-1">
+              <div class="font-bold text-emerald-400 flex items-center gap-1.5">
+                <span>👆</span> 點擊與長按
+              </div>
+              <p class="text-slate-300">長按 App 圖示：觸發快捷動作選單</p>
+              <p class="text-slate-300">點擊頂端時間狀態列：一鍵快速返回最頂端</p>
+              <p class="text-slate-300">在 App 內左側邊緣右滑：返回上一頁</p>
+            </div>
+
+            <div class="p-3 bg-slate-800/70 border border-slate-700/60 rounded-2xl space-y-1">
+              <div class="font-bold text-amber-400 flex items-center gap-1.5">
+                <span>✍️</span> 鍵盤游標與文字
+              </div>
+              <p class="text-slate-300">開啟「備忘錄」後長按空白鍵滑動游標</p>
+              <p class="text-slate-300">雙擊選詞、三指捏合進行複製</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="panelGuide" class="hidden space-y-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-white">Apple iOS 手勢速查檢索手冊</h2>
+              <p class="text-xs text-slate-400">點選任一手勢後方的「立即練習」按鈕，模擬器將自動載入對應情境</p>
+            </div>
+            <!-- 分類篩選 -->
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button onclick="filterGuideTable('all')" class="guide-filter-btn px-2.5 py-1 rounded-lg bg-blue-600 text-white font-medium">全部</button>
+              <button onclick="filterGuideTable('nav')" class="guide-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white">系統導覽</button>
+              <button onclick="filterGuideTable('home')" class="guide-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white">主畫面</button>
+              <button onclick="filterGuideTable('text')" class="guide-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white">文字編輯</button>
+            </div>
+          </div>
+
+          <!-- 響應式表格 -->
+          <div class="overflow-x-auto rounded-2xl border border-slate-800">
+            <table class="w-full text-left text-xs text-slate-300">
+              <thead class="bg-slate-800/80 text-slate-200 uppercase font-semibold text-[11px] border-b border-slate-700/60">
+                <tr>
+                  <th class="py-3 px-3">手勢動作</th>
+                  <th class="py-3 px-3">操作位置</th>
+                  <th class="py-3 px-3">功能效果</th>
+                  <th class="py-3 px-3 text-center">互動操作</th>
+                </tr>
+              </thead>
+              <tbody id="guideTableBody" class="divide-y divide-slate-800/60 font-normal">
+                <!-- 動態注入表格內容 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    /* ==========================================================================
+       狀態管理與全域設定 (State & Global Config)
+       ========================================================================== */
+    const state = {
+      soundEnabled: true,
+      currentTab: 'practice',
+      currentQuestIndex: 0,
+      currentApp: null, // null = home, 'notes', 'safari', 'photos', 'settings'
+      isAppSwitcherOpen: false,
+      isControlCenterOpen: false,
+      isNotificationCenterOpen: false,
+      isSpotlightOpen: false,
+      touchStartPos: null,
+      touchStartTime: 0,
+      isSpaceKeyHeld: false,
+      cursorPosition: 0,
+    };
+
+    /* 關卡清單資料庫 (Practice Quests Database) */
+    const quests = [
+      {
+        id: 'home_swipe',
+        category: '系統核心導覽',
+        title: '返回主畫面 (Home)',
+        description: '在任何已開啟的 App 內，從螢幕底部橫條（Home Bar）快速向上滑動，即可順暢回到桌面。',
+        rule: '由底部橫條快速向上滑過',
+        icon: '⬆️',
+        targetGesture: 'SWIPE_UP_HOME',
+        initScenario: () => launchApp('notes', false),
+      },
+      {
+        id: 'app_switcher',
+        category: '系統核心導覽',
+        title: '開啟多工切換器 (App Switcher)',
+        description: '由螢幕底部邊緣向上滑動至約三分之一處稍作停頓（約 0.4 秒）後放開，即可檢視所有背景執行中的 App。',
+        rule: '向上滑動並停頓約 0.4 秒後放開',
+        icon: '⏸️',
+        targetGesture: 'SWIPE_UP_PAUSE',
+        initScenario: () => launchApp('safari', false),
+      },
+      {
+        id: 'home_bar_switch',
+        category: '系統核心導覽',
+        title: '快速切換相鄰 App (底線切換)',
+        description: '在螢幕最底部的橫條上直接向左或向右水平滑動，無需開啟多工後台即可瞬間在前後兩個 App 間穿梭。',
+        rule: '在底部橫條上向右滑動',
+        icon: '↔️',
+        targetGesture: 'SWIPE_HOMEBAR_HORIZONTAL',
+        initScenario: () => launchApp('notes', false),
+      },
+      {
+        id: 'control_center',
+        category: '快捷控制',
+        title: '開啟控制中心 (Control Center)',
+        description: '從螢幕右上角邊緣（電池與訊號圖示區域）垂直向下滑動，即可呼叫控制中心以調整 Wi-Fi、亮度與快捷工具。',
+        rule: '從螢幕右上角向下滑動',
+        icon: '↘️',
+        targetGesture: 'SWIPE_DOWN_TOP_RIGHT',
+        initScenario: () => returnToHome(false),
+      },
+      {
+        id: 'spotlight',
+        category: '搜尋與主畫面',
+        title: '啟動 Spotlight 智慧搜尋',
+        description: '在主畫面任意空白處，按住螢幕中央向下滑動，即可開啟全域智慧搜尋，可尋找聯絡人、網頁或計算數值。',
+        rule: '在桌面中央向下輕滑',
+        icon: '⬇️',
+        targetGesture: 'SWIPE_DOWN_CENTER',
+        initScenario: () => returnToHome(false),
+      },
+      {
+        id: 'notification_center',
+        category: '通知與檢視',
+        title: '開啟通知中心 (Notification Center)',
+        description: '從螢幕頂部左側或中央動態島邊緣垂直向下滑動，即可展開查看最新推播與過往通知。',
+        rule: '從螢幕頂部中央向下滑動',
+        icon: '↙️',
+        targetGesture: 'SWIPE_DOWN_TOP_LEFT',
+        initScenario: () => returnToHome(false),
+      },
+      {
+        id: 'scroll_to_top',
+        category: '高效瀏覽',
+        title: '快速返回頁面頂端 (Scroll to Top)',
+        description: '當瀏覽長篇網頁或備忘錄時，輕點螢幕頂部的時間或狀態列，頁面便會自動平滑捲動回到最上方！',
+        rule: '輕點螢幕頂部的時間狀態列',
+        icon: '👆',
+        targetGesture: 'TAP_STATUS_BAR',
+        initScenario: () => {
+          launchApp('notes', false);
+          const scroll = document.getElementById('appContentScroll');
+          if (scroll) scroll.scrollTop = 250;
+        },
+      },
+      {
+        id: 'back_edge_swipe',
+        category: '系統核心導覽',
+        title: '由左邊緣右滑返回上一頁 (Back)',
+        description: '在絕大多數支援層級瀏覽的 App 中，從螢幕最左側邊緣向右輕滑，能最自然地回到上一層頁面。',
+        rule: '從左側邊緣向右滑動',
+        icon: '👉',
+        targetGesture: 'SWIPE_EDGE_BACK',
+        initScenario: () => launchApp('safari', false),
+      },
+    ];
+
+    /* 手勢總表資料庫 (Guide Table Data) */
+    const guideData = [
+      { category: 'nav', action: '向上滑動', pos: '螢幕底部橫條 (Home Bar)', desc: '返回主畫面 (Home)', questIdx: 0 },
+      { category: 'nav', action: '向上滑動並停頓', pos: '螢幕底部向上滑至 1/3 處停住', desc: '開啟多工切換器 (App Switcher)', questIdx: 1 },
+      { category: 'nav', action: '左右水平滑動', pos: '螢幕底部橫條 (Home Bar)', desc: '在相鄰 App 之間快速無縫切換', questIdx: 2 },
+      { category: 'home', action: '向下滑動', pos: '螢幕右上角邊緣 (電池/訊號處)', desc: '開啟控制中心 (Control Center)', questIdx: 3 },
+      { category: 'home', action: '向下滑動', pos: '主畫面中央空白處', desc: '啟動 Spotlight 全域智慧搜尋', questIdx: 4 },
+      { category: 'home', action: '向下滑動', pos: '螢幕頂部中央或左側邊緣', desc: '開啟通知中心 (Notification Center)', questIdx: 5 },
+      { category: 'nav', action: '輕點狀態列', pos: '螢幕頂端時間與狀態列區域', desc: '長頁面一秒快速直達頂端', questIdx: 6 },
+      { category: 'nav', action: '從左側向右滑', pos: '螢幕最左側邊緣', desc: '返回上一頁 (Back 導覽)', questIdx: 7 },
+      { category: 'text', action: '長按空白鍵並滑動', pos: '虛擬鍵盤「空白鍵」區域', desc: '啟動虛擬觸控板，極致精確移動游標', questIdx: 0 },
+      { category: 'text', action: '三指捏合 / 張開', pos: '螢幕文字選取區域', desc: '三指捏合為複製 (Copy)，三指張開為貼上', questIdx: 0 },
+      { category: 'text', action: '三指向左滑動', pos: '文字輸入編輯區域', desc: '還原剛才的輸入或刪除動作 (Undo)', questIdx: 0 },
+      { category: 'text', action: '點兩下 / 點三下', pos: '任意文字段落上', desc: '點兩下選取單字，點三下選取整段文字', questIdx: 0 },
+    ];
+
+    let audioCtx = null;
+    function playBeep(type = 'pop') {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        if (type === 'pop') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'whoosh') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.12);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        }
+      } catch (err) {
+        // 音訊無法自動播放時靜默容錯
+      }
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('soundIcon').innerText = state.soundEnabled ? '🔊' : '🔇';
+      showFeedbackToast(state.soundEnabled ? '音效已開啟' : '音效已靜音');
+    }
+
+    let toastTimeout = null;
+    function showFeedbackToast(msg, isSuccess = false, icon = '✨') {
+      const toast = document.getElementById('gestureToast');
+      const toastMsg = document.getElementById('toastMsg');
+      const toastIcon = document.getElementById('toastIcon');
+
+      toastMsg.innerText = msg;
+      toastIcon.innerText = icon;
+
+      if (isSuccess) {
+        toast.className = 'absolute top-16 left-1/2 -translate-x-1/2 px-4 py-2 bg-emerald-950/90 border border-emerald-400 text-emerald-200 text-xs font-bold rounded-2xl shadow-2xl backdrop-blur-md transition-all duration-300 z-50 flex items-center gap-2 scale-105';
+      } else {
+        toast.className = 'absolute top-16 left-1/2 -translate-x-1/2 px-4 py-2 bg-slate-900/90 border border-blue-500/50 text-blue-300 text-xs font-semibold rounded-2xl shadow-xl backdrop-blur-md transition-all duration-300 z-50 flex items-center gap-2';
+      }
+
+      toast.style.opacity = '1';
+      toast.style.transform = 'translate(-50%, 0)';
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translate(-50%, -10px)';
+      }, 2200);
+    }
+
+    function switchMainTab(tab) {
+      state.currentTab = tab;
+      
+      const btnPractice = document.getElementById('btnTabPractice');
+      const btnSandbox = document.getElementById('btnTabSandbox');
+      const btnGuide = document.getElementById('btnTabGuide');
+
+      const panelPractice = document.getElementById('panelPractice');
+      const panelSandbox = document.getElementById('panelSandbox');
+      const panelGuide = document.getElementById('panelGuide');
+
+      // 重設按鈕樣式
+      [btnPractice, btnSandbox, btnGuide].forEach(btn => {
+        btn.className = 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition-all';
+      });
+
+      panelPractice.classList.add('hidden');
+      panelSandbox.classList.add('hidden');
+      panelGuide.classList.add('hidden');
+
+      if (tab === 'practice') {
+        btnPractice.className = 'px-3 py-1.5 rounded-lg bg-blue-600 text-white transition-all shadow-sm';
+        panelPractice.classList.remove('hidden');
+        loadQuest(state.currentQuestIndex);
+      } else if (tab === 'sandbox') {
+        btnSandbox.className = 'px-3 py-1.5 rounded-lg bg-blue-600 text-white transition-all shadow-sm';
+        panelSandbox.classList.remove('hidden');
+        showFeedbackToast('已進入自由沙盒模式，請在左側操作');
+      } else if (tab === 'guide') {
+        btnGuide.className = 'px-3 py-1.5 rounded-lg bg-blue-600 text-white transition-all shadow-sm';
+        panelGuide.classList.remove('hidden');
+        renderGuideTable('all');
+      }
+    }
+
+    function launchApp(appName, toast = true) {
+      state.currentApp = appName;
+      state.isAppSwitcherOpen = false;
+      closeSheet('controlCenter');
+      closeSheet('spotlight');
+      closeSheet('notificationCenter');
+
+      const appView = document.getElementById('appView');
+      const homeScreen = document.getElementById('homeScreen');
+      const appTitle = document.getElementById('currentAppTitle');
+      const appBackLabel = document.getElementById('appBackLabel');
+
+      if (appName === 'notes') {
+        appTitle.innerText = '備忘錄 (Notes)';
+        appBackLabel.innerText = '主畫面';
+      } else if (appName === 'safari') {
+        appTitle.innerText = 'Safari 瀏覽器';
+        appBackLabel.innerText = '上一頁';
+      } else if (appName === 'photos') {
+        appTitle.innerText = '相簿 (Photos)';
+        appBackLabel.innerText = '主畫面';
+      } else {
+        appTitle.innerText = '設定 (Settings)';
+        appBackLabel.innerText = '主畫面';
+      }
+
+      // 動畫切換
+      appView.style.transform = 'translateY(0)';
+      appView.style.opacity = '1';
+      homeScreen.style.transform = 'scale(0.94)';
+      homeScreen.style.opacity = '0.4';
+
+      document.getElementById('appSwitcherOverlay').style.opacity = '0';
+      document.getElementById('appSwitcherOverlay').style.pointerEvents = 'none';
+
+      playBeep('pop');
+      if (toast) showFeedbackToast(`已開啟 ${appTitle.innerText}`);
+    }
+
+    function returnToHome(toast = true) {
+      state.currentApp = null;
+      state.isAppSwitcherOpen = false;
+      closeSheet('controlCenter');
+      closeSheet('spotlight');
+      closeSheet('notificationCenter');
+
+      const appView = document.getElementById('appView');
+      const homeScreen = document.getElementById('homeScreen');
+      const switcher = document.getElementById('appSwitcherOverlay');
+
+      appView.style.transform = 'translateY(100%)';
+      appView.style.opacity = '0';
+      switcher.style.opacity = '0';
+      switcher.style.pointerEvents = 'none';
+
+      homeScreen.style.transform = 'scale(1)';
+      homeScreen.style.opacity = '1';
+
+      playBeep('whoosh');
+      if (toast) showFeedbackToast('已返回主畫面', false, '🏠');
+    }
+
+    function openAppSwitcher() {
+      state.isAppSwitcherOpen = true;
+      const switcher = document.getElementById('appSwitcherOverlay');
+      switcher.style.opacity = '1';
+      switcher.style.pointerEvents = 'auto';
+      playBeep('pop');
+      showFeedbackToast('已開啟多工切換器', false, '🗂️');
+    }
+
+    function selectSwitcherApp(appName) {
+      launchApp(appName);
+    }
+
+    function openSheet(sheetName) {
+      closeSheet('controlCenter');
+      closeSheet('spotlight');
+      closeSheet('notificationCenter');
+
+      if (sheetName === 'controlCenter') {
+        state.isControlCenterOpen = true;
+        const el = document.getElementById('controlCenterOverlay');
+        el.style.transform = 'translateY(0)';
+        el.style.opacity = '1';
+        el.style.pointerEvents = 'auto';
+        playBeep('pop');
+        showFeedbackToast('已開啟控制中心', false, '🎛️');
+      } else if (sheetName === 'spotlight') {
+        state.isSpotlightOpen = true;
+        const el = document.getElementById('spotlightOverlay');
+        el.style.transform = 'translateY(0)';
+        el.style.opacity = '1';
+        el.style.pointerEvents = 'auto';
+        playBeep('pop');
+        showFeedbackToast('已啟動 Spotlight 搜尋', false, '🔍');
+      } else if (sheetName === 'notificationCenter') {
+        state.isNotificationCenterOpen = true;
+        const el = document.getElementById('notificationCenterOverlay');
+        el.style.transform = 'translateY(0)';
+        el.style.opacity = '1';
+        el.style.pointerEvents = 'auto';
+        playBeep('pop');
+        showFeedbackToast('已開啟通知中心', false, '🔔');
+      }
+    }
+
+    function closeSheet(sheetName) {
+      const el = document.getElementById(sheetName + 'Overlay');
+      if (el) {
+        el.style.transform = 'translateY(-100%)';
+        el.style.opacity = '0';
+        el.style.pointerEvents = 'none';
+      }
+      if (sheetName === 'controlCenter') state.isControlCenterOpen = false;
+      if (sheetName === 'spotlight') state.isSpotlightOpen = false;
+      if (sheetName === 'notificationCenter') state.isNotificationCenterOpen = false;
+    }
+
+    function handleBackGesture() {
+      if (state.currentApp) {
+        returnToHome();
+      }
+    }
+
+    function handleStatusBarClick() {
+      // 快速返回頁面頂端 (Scroll to Top)
+      const scroll = document.getElementById('appContentScroll');
+      if (scroll && scroll.scrollTop > 0) {
+        scroll.scrollTo({ top: 0, behavior: 'smooth' });
+        playBeep('whoosh');
+        showFeedbackToast('快速返回頂端 (Scroll to Top)', false, '⬆️');
+        verifyGesture('TAP_STATUS_BAR');
+      } else {
+        showFeedbackToast('已在頁面最頂端', false, '🔝');
+        verifyGesture('TAP_STATUS_BAR');
+      }
+    }
+
+    function resetSimulator() {
+      returnToHome(false);
+      showFeedbackToast('模擬器畫面已重置');
+    }
+
+    const phoneScreen = document.getElementById('phoneScreen');
+
+    function getRelativeCoordinates(e) {
+      const rect = phoneScreen.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top,
+        width: rect.width,
+        height: rect.height,
+      };
+    }
+
+    function onPointerDown(e) {
+      const coords = getRelativeCoordinates(e);
+      state.touchStartPos = coords;
+      state.touchStartTime = Date.now();
+      drawTouchDot(coords.x, coords.y);
+    }
+
+    function onPointerMove(e) {
+      if (!state.touchStartPos) return;
+      const coords = getRelativeCoordinates(e);
+      drawTouchDot(coords.x, coords.y);
+
+      // 空白鍵游標移動即時反饋
+      if (state.isSpaceKeyHeld) {
+        const deltaX = coords.x - state.touchStartPos.x;
+        const textContainer = document.getElementById('editableTextContainer');
+        if (textContainer) {
+          textContainer.style.letterSpacing = Math.abs(deltaX * 0.02) + 'px';
+        }
+      }
+    }
+
+    function onPointerUp(e) {
+      if (!state.touchStartPos) return;
+      const start = state.touchStartPos;
+      const endClientX = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
+      const endClientY = e.changedTouches ? e.changedTouches[0].clientY : e.clientY;
+      const rect = phoneScreen.getBoundingClientRect();
+      const end = {
+        x: endClientX - rect.left,
+        y: endClientY - rect.top,
+      };
+      const duration = Date.now() - state.touchStartTime;
+      const deltaX = end.x - start.x;
+      const deltaY = end.y - start.y;
+      const dist = Math.hypot(deltaX, deltaY);
+
+      clearTouchDots();
+      state.touchStartPos = null;
+
+      // 判定手勢類別
+      classifyGesture(start, end, deltaX, deltaY, duration, dist);
+    }
+
+    function classifyGesture(start, end, deltaX, deltaY, duration, dist) {
+      const screenH = start.height;
+      const screenW = start.width;
+
+      const isBottomStart = start.y >= screenH * 0.82;
+      const isTopStart = start.y <= screenH * 0.16;
+      const isTopRight = isTopStart && start.x >= screenW * 0.65;
+      const isTopLeftOrCenter = isTopStart && start.x < screenW * 0.65;
+      const isLeftEdge = start.x <= screenW * 0.18;
+
+      // 1. 底條向上滑動手勢 (Swipe Up from Bottom)
+      if (isBottomStart && deltaY < -60 && Math.abs(deltaX) < 120) {
+        if (duration > 380) {
+          // 停頓判斷 -> App Switcher
+          openAppSwitcher();
+          verifyGesture('SWIPE_UP_PAUSE');
+        } else {
+          // 快速向上滑過 -> 返回主畫面
+          returnToHome();
+          verifyGesture('SWIPE_UP_HOME');
+        }
+        return;
+      }
+
+      // 2. 底條水平左右滑動 (Home bar horizontal swipe)
+      if (isBottomStart && Math.abs(deltaX) > 45 && Math.abs(deltaY) < 50) {
+        playBeep('whoosh');
+        if (state.currentApp === 'notes') {
+          launchApp('safari');
+        } else {
+          launchApp('notes');
+        }
+        showFeedbackToast('已切換相鄰 App (底條左右滑)', false, '↔️');
+        verifyGesture('SWIPE_HOMEBAR_HORIZONTAL');
+        return;
+      }
+
+      // 3. 右上角往下滑 -> 控制中心
+      if (isTopRight && deltaY > 60) {
+        openSheet('controlCenter');
+        verifyGesture('SWIPE_DOWN_TOP_RIGHT');
+        return;
+      }
+
+      // 4. 頂端中央/左側往下滑 -> 通知中心
+      if (isTopLeftOrCenter && deltaY > 60) {
+        openSheet('notificationCenter');
+        verifyGesture('SWIPE_DOWN_TOP_LEFT');
+        return;
+      }
+
+      // 5. 桌面中央往下滑 -> Spotlight
+      if (!state.currentApp && !state.isControlCenterOpen && !state.isNotificationCenterOpen) {
+        if (start.y > screenH * 0.25 && start.y < screenH * 0.75 && deltaY > 50 && Math.abs(deltaX) < 80) {
+          openSheet('spotlight');
+          verifyGesture('SWIPE_DOWN_CENTER');
+          return;
+        }
+      }
+
+      // 6. 左邊緣向右滑 -> 返回上一頁
+      if (isLeftEdge && deltaX > 60 && Math.abs(deltaY) < 80) {
+        playBeep('whoosh');
+        handleBackGesture();
+        showFeedbackToast('返回上一頁 (邊緣右滑)', false, '👈');
+        verifyGesture('SWIPE_EDGE_BACK');
+        return;
+      }
+
+      // 7. 已開啟面板時，向上滑動關閉
+      if ((state.isControlCenterOpen || state.isNotificationCenterOpen || state.isSpotlightOpen) && deltaY < -40) {
+        closeSheet('controlCenter');
+        closeSheet('notificationCenter');
+        closeSheet('spotlight');
+        playBeep('whoosh');
+        return;
+      }
+    }
+
+    /* 手勢視覺軌跡繪製 */
+    function drawTouchDot(x, y) {
+      const trail = document.getElementById('gestureTrail');
+      const dot = document.createElement('div');
+      dot.className = 'touch-dot w-8 h-8 bg-blue-500/40 border border-white/60';
+      dot.style.left = `${x}px`;
+      dot.style.top = `${y}px`;
+      trail.appendChild(dot);
+
+      setTimeout(() => {
+        dot.style.opacity = '0';
+        setTimeout(() => dot.remove(), 250);
+      }, 180);
+    }
+
+    function clearTouchDots() {
+      const trail = document.getElementById('gestureTrail');
+      trail.innerHTML = '';
+    }
+
+    // 綁定觸控與滑鼠事件監聽
+    phoneScreen.addEventListener('mousedown', onPointerDown);
+    phoneScreen.addEventListener('mousemove', onPointerMove);
+    window.addEventListener('mouseup', onPointerUp);
+
+    phoneScreen.addEventListener('touchstart', onPointerDown, { passive: true });
+    phoneScreen.addEventListener('touchmove', onPointerMove, { passive: true });
+    phoneScreen.addEventListener('touchend', onPointerUp, { passive: true });
+
+    const spaceKeyBtn = document.getElementById('spaceKeyBtn');
+    if (spaceKeyBtn) {
+      const startSpaceHold = (e) => {
+        state.isSpaceKeyHeld = true;
+        spaceKeyBtn.classList.add('bg-blue-600', 'text-white');
+        playBeep('pop');
+        showFeedbackToast('已進入虛擬觸控板！可滑動移動文字游標', false, '🔤');
+      };
+      const endSpaceHold = () => {
+        state.isSpaceKeyHeld = false;
+        spaceKeyBtn.classList.remove('bg-blue-600', 'text-white');
+        const textContainer = document.getElementById('editableTextContainer');
+        if (textContainer) textContainer.style.letterSpacing = 'normal';
+      };
+
+      spaceKeyBtn.addEventListener('mousedown', startSpaceHold);
+      window.addEventListener('mouseup', endSpaceHold);
+      spaceKeyBtn.addEventListener('touchstart', startSpaceHold, { passive: true });
+      window.addEventListener('touchend', endSpaceHold, { passive: true });
+    }
+
+    function verifyGesture(gestureType) {
+      const currentQuest = quests[state.currentQuestIndex];
+      if (state.currentTab !== 'practice') return;
+
+      if (currentQuest && currentQuest.targetGesture === gestureType) {
+        playBeep('success');
+        showFeedbackToast(`🎉 成功完成：${currentQuest.title}！`, true, '✅');
+
+        // 標記該關卡完成
+        currentQuest.completed = true;
+        updateQuestUI();
+
+        // 自動前進到下一關
+        setTimeout(() => {
+          if (state.currentQuestIndex < quests.length - 1) {
+            nextQuest();
+          } else {
+            showFeedbackToast('🏆 恭喜你！已完成所有 iOS 手勢闖關！', true, '🌟');
+          }
+        }, 1200);
+      }
+    }
+
+    function loadQuest(index) {
+      if (index < 0 || index >= quests.length) return;
+      state.currentQuestIndex = index;
+      const quest = quests[index];
+
+      document.getElementById('questBadge').innerText = `關卡 ${index + 1} / ${quests.length}`;
+      document.getElementById('questCategory').innerText = quest.category;
+      document.getElementById('questTitle').innerText = quest.title;
+      document.getElementById('questDesc').innerHTML = quest.description;
+      document.getElementById('questGestureRule').innerText = quest.rule;
+      document.getElementById('questGestureIcon').innerText = quest.icon;
+
+      const percent = Math.round(((index + 1) / quests.length) * 100);
+      document.getElementById('questProgressBar').style.width = `${percent}%`;
+      document.getElementById('questPercentText').innerText = `${percent}%`;
+
+      document.getElementById('btnPrevQuest').disabled = index === 0;
+      document.getElementById('btnNextQuest').innerText = (index === quests.length - 1) ? '重新挑戰 ↺' : '下一關 →';
+
+      // 載入該關卡必備的畫面場景
+      if (typeof quest.initScenario === 'function') {
+        quest.initScenario();
+      }
+
+      renderQuestJumpList();
+    }
+
+    function nextQuest() {
+      if (state.currentQuestIndex < quests.length - 1) {
+        loadQuest(state.currentQuestIndex + 1);
+      } else {
+        loadQuest(0);
+      }
+    }
+
+    function prevQuest() {
+      if (state.currentQuestIndex > 0) {
+        loadQuest(state.currentQuestIndex - 1);
+      }
+    }
+
+    function skipQuest() {
+      showFeedbackToast('已跳過當前關卡');
+      nextQuest();
+    }
+
+    function renderQuestJumpList() {
+      const container = document.getElementById('questListContainer');
+      container.innerHTML = '';
+
+      quests.forEach((q, idx) => {
+        const isCurrent = idx === state.currentQuestIndex;
+        const btn = document.createElement('button');
+        btn.onclick = () => loadQuest(idx);
+        btn.className = `p-2.5 rounded-2xl text-left transition border text-xs flex items-center justify-between ${
+          isCurrent
+            ? 'bg-blue-600/20 border-blue-500 text-white font-semibold ring-1 ring-blue-500/50'
+            : q.completed
+            ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-300'
+            : 'bg-slate-800/60 border-slate-700/60 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+        }`;
+
+        btn.innerHTML = `
+          <div class="flex items-center gap-2 truncate">
+            <span>${q.icon}</span>
+            <span class="truncate">${idx + 1}. ${q.title}</span>
+          </div>
+          ${q.completed ? '<span class="text-emerald-400 text-xs">✓</span>' : ''}
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function playGestureDemonstration() {
+      const quest = quests[state.currentQuestIndex];
+      const trail = document.getElementById('gestureTrail');
+      trail.innerHTML = '';
+
+      showFeedbackToast(`正在示範：${quest.title}`);
+      const rect = phoneScreen.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+
+      let startX = w / 2, startY = h * 0.95;
+      let endX = w / 2, endY = h * 0.45;
+
+      if (quest.targetGesture === 'SWIPE_DOWN_TOP_RIGHT') {
+        startX = w * 0.85; startY = h * 0.05;
+        endX = w * 0.85; endY = h * 0.55;
+      } else if (quest.targetGesture === 'SWIPE_DOWN_CENTER') {
+        startX = w * 0.5; startY = h * 0.35;
+        endX = w * 0.5; endY = h * 0.7;
+      } else if (quest.targetGesture === 'SWIPE_HOMEBAR_HORIZONTAL') {
+        startX = w * 0.3; startY = h * 0.95;
+        endX = w * 0.75; endY = h * 0.95;
+      } else if (quest.targetGesture === 'SWIPE_EDGE_BACK') {
+        startX = w * 0.02; startY = h * 0.5;
+        endX = w * 0.5; endY = h * 0.5;
+      } else if (quest.targetGesture === 'TAP_STATUS_BAR') {
+        startX = w * 0.2; startY = 15;
+        endX = w * 0.2; endY = 15;
+      }
+
+      // 產生流暢的虛擬軌跡動畫
+      const steps = 18;
+      for (let i = 0; i <= steps; i++) {
+        setTimeout(() => {
+          const curX = startX + (endX - startX) * (i / steps);
+          const curY = startY + (endY - startY) * (i / steps);
+          drawTouchDot(curX, curY);
+          if (i === steps) playBeep('whoosh');
+        }, i * 35);
+      }
+    }
+
+    function renderGuideTable(filterCategory = 'all') {
+      const tbody = document.getElementById('guideTableBody');
+      tbody.innerHTML = '';
+
+      const filtered = filterCategory === 'all' 
+        ? guideData 
+        : guideData.filter(item => item.category === filterCategory);
+
+      filtered.forEach((row) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/40 transition';
+        tr.innerHTML = `
+          <td class="py-3 px-3 font-semibold text-white whitespace-nowrap">${row.action}</td>
+          <td class="py-3 px-3 text-slate-400">${row.pos}</td>
+          <td class="py-3 px-3 text-slate-200">${row.desc}</td>
+          <td class="py-3 px-3 text-center">
+            <button onclick="startPracticeFromGuide(${row.questIdx})" class="px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white border border-blue-500/40 text-[11px] font-medium transition">
+              在此練習
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filterGuideTable(cat) {
+      document.querySelectorAll('.guide-filter-btn').forEach(btn => {
+        btn.className = 'guide-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs';
+      });
+      event.target.className = 'guide-filter-btn px-2.5 py-1 rounded-lg bg-blue-600 text-white font-medium text-xs';
+      renderGuideTable(cat);
+    }
+
+    function startPracticeFromGuide(questIdx) {
+      switchMainTab('practice');
+      loadQuest(questIdx);
+      showFeedbackToast('已切換至該手勢進行練習');
+    }
+
+    function updateClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      let mins = now.getMinutes();
+      hours = hours < 10 ? '0' + hours : hours;
+      mins = mins < 10 ? '0' + mins : mins;
+      const clockEl = document.getElementById('clockText');
+      if (clockEl) clockEl.innerText = `${hours}:${mins}`;
+    }
+
+    // 初始化啟動
+    window.addEventListener('DOMContentLoaded', () => {
+      updateClock();
+      setInterval(updateClock, 30000);
+      loadQuest(0);
+      renderGuideTable('all');
+    });
+  </script>
+</body>
+</html>
