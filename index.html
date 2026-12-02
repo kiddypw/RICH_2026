@@ -1,1367 +1,1122 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Apple iOS 操作手勢互動練習手冊</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            iosBg: '#0f172a',
-            iosCard: '#1e293b',
-            iosBlue: '#007AFF',
-            iosGreen: '#34C759',
-            iosOrange: '#FF9500',
-            iosRed: '#FF3B30',
-            iosGray: '#8E8E93',
-          },
-          fontFamily: {
-            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Segoe UI"', 'Roboto', 'Inter', 'sans-serif'],
-          },
-          animation: {
-            'wiggle': 'wiggle 0.25s ease-in-out infinite',
-            'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-            'bounce-slight': 'bounceSlight 1.5s infinite',
-          },
-          keyframes: {
-            wiggle: {
-              '0%, 100%': { transform: 'rotate(-1.5deg)' },
-              '50%': { transform: 'rotate(1.5deg)' },
-            },
-            bounceSlight: {
-              '0%, 100%': { transform: 'translateY(0)' },
-              '50%': { transform: 'translateY(-6px)' },
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>恆富祥營造 2026 宜蘭四天三夜活動手冊</title>
+    <!-- 引入 Google Fonts: Noto Sans TC 與 Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Tailwind 自訂色票設定 (依據上傳色票圖) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            orange: '#FF8C00',      // 色票 1: 活力暖橘
+                            olive: '#6B8215',       // 色票 2: 山林橄欖綠
+                            oliveDark: '#526510',   // 深橄欖綠 (文字/Hover用)
+                            cream: '#FAF9C6',       // 色票 3: 奶油淡黃
+                            creamSoft: '#FDFDF2',   // 極淺奶油背景
+                            tangerine: '#FA5E00',   // 色票 4: 亮橘紅
+                            teal: '#00CC99',        // 色票 5: 清新薄荷綠
+                            tealDark: '#009973',    // 深薄荷綠 (高對比文字用)
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(107, 130, 21, 0.08)',
+                        'card': '0 2px 12px rgba(0, 0, 0, 0.05)',
+                    }
+                }
             }
-          }
         }
-      }
-    }
-  </script>
-  <style>
-    /* 防止選取與捲動干擾觸控模擬 */
-    .no-select {
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-      user-select: none;
-      -webkit-touch-callout: none;
-    }
-    
-    /* 仿 iOS 毛玻璃效果 */
-    .ios-blur {
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      background-color: rgba(30, 41, 59, 0.75);
-    }
-    
-    .ios-sheet-blur {
-      backdrop-filter: blur(30px);
-      -webkit-backdrop-filter: blur(30px);
-      background-color: rgba(15, 23, 42, 0.85);
-    }
-
-    /* 手勢軌跡動畫 */
-    .touch-dot {
-      pointer-events: none;
-      position: absolute;
-      transform: translate(-50%, -50%);
-      border-radius: 9999px;
-      background: radial-gradient(circle, rgba(0, 122, 255, 0.75) 0%, rgba(0, 122, 255, 0.1) 70%, transparent 100%);
-      transition: opacity 0.3s ease;
-      z-index: 9999;
-    }
-
-    /* 隱藏原生捲軸但保留捲動功能 */
-    .hide-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .hide-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-  </style>
+    </script>
+    <style>
+        /* 自訂細緻捲軸與平滑捲動 */
+        html {
+            scroll-behavior: smooth;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* 彈窗進場動畫 */
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(16px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-modal {
+            animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased flex flex-col no-select">
+<body class="bg-brand-creamSoft text-stone-800 antialiased pb-24 md:pb-12 selection:bg-brand-cream selection:text-brand-tangerine">
 
-  <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-md sticky top-0 z-40 px-4 py-3 sm:px-6">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center space-x-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/20">
-          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-          </svg>
+    <!-- ==================== 頂部品牌視覺橫幅 (Hero Header) ==================== -->
+    <header class="bg-gradient-to-r from-brand-orange via-brand-tangerine to-brand-orange text-white shadow-md relative overflow-hidden">
+        <!-- 裝飾背景圓形 -->
+        <div class="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
+        <div class="absolute -bottom-12 -left-12 w-48 h-48 bg-brand-cream/20 rounded-full blur-xl pointer-events-none"></div>
+
+        <div class="max-w-5xl mx-auto px-4 py-6 md:py-8 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-xs md:text-sm font-medium mb-2">
+                        <i data-lucide="building-2" class="w-4 h-4"></i>
+                        <span>恆富祥營造有限公司</span>
+                    </div>
+                    <h1 class="text-2xl md:text-4xl font-black tracking-tight drop-shadow-sm">
+                        2026 宜蘭四天三夜 活動手冊
+                    </h1>
+                    <p class="text-brand-cream/95 text-sm md:text-base mt-1 font-medium flex items-center gap-2">
+                        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                        <span>2026/12/17 (四) — 12/20 (日)｜屏東出發・山海慢活之旅</span>
+                    </p>
+                </div>
+
+                <!-- 緊急聯絡人快速卡片 -->
+                <div class="bg-white/95 text-stone-800 rounded-2xl p-3.5 shadow-lg border-l-4 border-brand-teal flex flex-col sm:flex-row sm:items-center gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-brand-teal/15 text-brand-tealDark flex items-center justify-center shrink-0">
+                            <i data-lucide="phone-call" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-brand-tealDark uppercase tracking-wider">緊急聯絡人 / 領隊</div>
+                            <div class="font-bold text-base text-stone-900">雅玟 <span class="text-sm font-semibold text-stone-600">0921-038-263</span></div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 pt-1 sm:pt-0 sm:pl-2 sm:border-l border-stone-200">
+                        <a href="tel:0921038263" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 bg-brand-tangerine hover:bg-brand-orange text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition active:scale-95 shadow-sm">
+                            <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+                            一鍵撥號
+                        </a>
+                        <a href="https://www.google.com/maps/search/?api=1&query=屏東市長耘花園+屏東市瑞光路三段" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 bg-brand-olive hover:bg-brand-oliveDark text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition active:scale-95 shadow-sm">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                            集合地點
+                        </a>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
-            iOS 手勢互動體驗教室
-            <span class="text-[10px] font-semibold tracking-wider bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded-full border border-blue-500/30">Interactive</span>
-          </h1>
-          <p class="text-xs text-slate-400">支援手機觸控、平板與電腦滑鼠拖曳模擬練習</p>
-        </div>
-      </div>
+    </header>
 
-      <div class="flex items-center gap-2">
-        <div class="inline-flex p-1 bg-slate-800 rounded-xl border border-slate-700/60 text-xs font-medium">
-          <button id="btnTabPractice" onclick="switchMainTab('practice')" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white transition-all shadow-sm">
-            🎯 闖關練習挑戰
-          </button>
-          <button id="btnTabSandbox" onclick="switchMainTab('sandbox')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition-all">
-            📱 自由沙盒體驗
-          </button>
-          <button id="btnTabGuide" onclick="switchMainTab('guide')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition-all">
-            📋 手勢對照總表
-          </button>
-        </div>
-
-        <button id="btnSoundToggle" onclick="toggleSound()" class="p-2 rounded-xl bg-slate-800 border border-slate-700/60 text-slate-300 hover:text-white hover:bg-slate-700 transition" title="切換音效">
-          <span id="soundIcon">🔊</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-    
-    <!-- 左側 / 手機模擬實機區域 (5 columns on large screen) -->
-    <section class="lg:col-span-5 flex flex-col items-center justify-center w-full">
-      <!-- 提示條 -->
-      <div class="mb-3 w-full max-w-[360px] flex items-center justify-between px-3 py-1.5 bg-slate-900/80 border border-slate-800 rounded-xl text-xs text-slate-400">
-        <span class="flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          手勢模擬偵測運作中
-        </span>
-        <button onclick="resetSimulator()" class="text-blue-400 hover:text-blue-300 transition flex items-center gap-1">
-          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-          重置畫面
-        </button>
-      </div>
-
-      <div class="relative w-full max-w-[360px] aspect-[9/19.5] rounded-[52px] p-3.5 bg-gradient-to-b from-slate-700 via-slate-800 to-slate-900 shadow-2xl shadow-blue-950/40 border-4 border-slate-600/60 ring-1 ring-white/10 select-none">
-        
-        <!-- 機身側邊物理按鈕造型裝飾 -->
-        <div class="absolute -left-[7px] top-24 w-[3px] h-10 bg-slate-600 rounded-l"></div>
-        <div class="absolute -left-[7px] top-38 w-[3px] h-12 bg-slate-600 rounded-l"></div>
-        <div class="absolute -left-[7px] top-54 w-[3px] h-12 bg-slate-600 rounded-l"></div>
-        <div class="absolute -right-[7px] top-32 w-[3px] h-16 bg-slate-600 rounded-r"></div>
-
-        <!-- 螢幕視窗主體 -->
-        <div id="phoneScreen" class="relative w-full h-full bg-slate-950 rounded-[42px] overflow-hidden flex flex-col cursor-crosshair border border-slate-800/80">
-          
-          <!-- 手勢軌跡與指引特效層 -->
-          <div id="gestureTrail" class="absolute inset-0 pointer-events-none z-50"></div>
-
-          <div id="statusBar" onclick="handleStatusBarClick()" class="absolute top-0 left-0 right-0 h-11 px-6 flex items-center justify-between text-[11px] font-semibold text-white z-40 transition hover:bg-white/5" title="點擊狀態列可觸發『快速返回頂端』">
-            <span id="clockText">09:41</span>
-            <!-- 動態島 (Dynamic Island) -->
-            <div id="dynamicIsland" class="w-24 h-6 bg-black rounded-full flex items-center justify-between px-2.5 transition-all duration-300 hover:scale-105 shadow-inner">
-              <span class="w-2 h-2 rounded-full bg-indigo-500/80"></span>
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            </div>
-            <!-- 右上狀態圖示 (Wi-Fi, 電池) -->
-            <div class="flex items-center space-x-1.5">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98A16.88 16.88 0 0012 4z"/></svg>
-              <div class="w-5 h-2.5 border border-white rounded-sm p-0.5 flex items-center">
-                <div class="h-full w-3/4 bg-white rounded-xs"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 螢幕頂部觸發區域提示 (通知中心 / 控制中心 下拉觸發區) -->
-          <div class="absolute top-0 left-0 right-0 h-10 flex z-30 pointer-events-none opacity-0 hover:opacity-100 transition-opacity">
-            <div class="flex-1 bg-amber-500/10 border-b border-amber-500/20 text-[10px] text-amber-300 flex items-center justify-start pl-4">
-              ↓ 左/中：通知中心
-            </div>
-            <div class="w-28 bg-transparent"></div>
-            <div class="flex-1 bg-cyan-500/10 border-b border-cyan-500/20 text-[10px] text-cyan-300 flex items-center justify-end pr-4">
-              ↓ 右上：控制中心
-            </div>
-          </div>
-
-          <div id="screenViewport" class="relative flex-1 w-full h-full overflow-hidden transition-transform duration-300">
-
-            <!-- 1. 主畫面桌面 (Home Screen View) -->
-            <div id="homeScreen" class="absolute inset-0 pt-14 pb-12 px-4 flex flex-col justify-between transition-all duration-300 bg-gradient-to-b from-indigo-950/60 via-slate-900 to-slate-950">
-              
-              <!-- Spotlight 觸發區提示 -->
-              <div class="text-center py-1">
-                <span class="text-[11px] text-slate-400 bg-slate-800/60 px-3 py-1 rounded-full border border-slate-700/40 inline-flex items-center gap-1">
-                  <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                  螢幕中央下拉啟動 Spotlight 搜尋
-                </span>
-              </div>
-
-              <!-- 主畫面小工具 (Widget) -->
-              <div id="weatherWidget" class="bg-gradient-to-br from-blue-600/40 to-indigo-700/30 p-3.5 rounded-3xl border border-white/10 shadow-lg backdrop-blur-md">
-                <div class="flex justify-between items-start">
-                  <div>
-                    <div class="text-xs text-slate-300 font-medium">台北市</div>
-                    <div class="text-2xl font-bold text-white mt-0.5">26°</div>
-                  </div>
-                  <span class="text-2xl">⛅</span>
-                </div>
-                <div class="text-[11px] text-slate-300 mt-2">今日多雲時晴 · 最高 29° 最低 23°</div>
-              </div>
-
-              <!-- App 圖示格網 (App Grid) -->
-              <div id="appGrid" class="grid grid-cols-4 gap-3.5 my-auto px-1">
-                <!-- App: 備忘錄 (可體驗文字編輯手勢) -->
-                <div class="app-icon-item flex flex-col items-center cursor-pointer group" onclick="launchApp('notes')">
-                  <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-amber-400 p-2.5 flex items-center justify-center shadow-lg transition active:scale-90 group-hover:ring-2 ring-white/40">
-                    <span class="text-2xl">📝</span>
-                  </div>
-                  <span class="text-[11px] text-white mt-1 font-medium tracking-tight">備忘錄</span>
-                </div>
-
-                <!-- App: 相簿 -->
-                <div class="app-icon-item flex flex-col items-center cursor-pointer group" onclick="launchApp('photos')">
-                  <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-pink-500 via-purple-500 to-amber-400 p-2.5 flex items-center justify-center shadow-lg transition active:scale-90 group-hover:ring-2 ring-white/40">
-                    <span class="text-2xl">🌄</span>
-                  </div>
-                  <span class="text-[11px] text-white mt-1 font-medium tracking-tight">相簿</span>
-                </div>
-
-                <!-- App: Safari 瀏覽器 -->
-                <div class="app-icon-item flex flex-col items-center cursor-pointer group" onclick="launchApp('safari')">
-                  <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-white p-2.5 flex items-center justify-center shadow-lg transition active:scale-90 group-hover:ring-2 ring-white/40">
-                    <span class="text-2xl">🧭</span>
-                  </div>
-                  <span class="text-[11px] text-white mt-1 font-medium tracking-tight">Safari</span>
-                </div>
-
-                <!-- App: 設定 -->
-                <div class="app-icon-item flex flex-col items-center cursor-pointer group" onclick="launchApp('settings')">
-                  <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-slate-600 p-2.5 flex items-center justify-center shadow-lg transition active:scale-90 group-hover:ring-2 ring-white/40">
-                    <span class="text-2xl">⚙️</span>
-                  </div>
-                  <span class="text-[11px] text-white mt-1 font-medium tracking-tight">設定</span>
-                </div>
-              </div>
-
-              <!-- 主畫面底部 Dock 欄位 -->
-              <div class="bg-white/15 backdrop-blur-xl rounded-[28px] p-2.5 flex justify-around items-center border border-white/20 shadow-xl">
-                <div class="w-11 h-11 rounded-2xl bg-emerald-500 flex items-center justify-center text-xl shadow cursor-pointer active:scale-90 transition" onclick="showFeedbackToast('撥打電話功能')">📞</div>
-                <div class="w-11 h-11 rounded-2xl bg-blue-500 flex items-center justify-center text-xl shadow cursor-pointer active:scale-90 transition" onclick="showFeedbackToast('簡訊訊息功能')">💬</div>
-                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-pink-500 to-rose-600 flex items-center justify-center text-xl shadow cursor-pointer active:scale-90 transition" onclick="launchApp('music')">🎵</div>
-                <div class="w-11 h-11 rounded-2xl bg-slate-700 flex items-center justify-center text-xl shadow cursor-pointer active:scale-90 transition" onclick="showFeedbackToast('相機快速啟動')">📷</div>
-              </div>
-            </div>
-
-            <div id="appView" class="absolute inset-0 pt-12 pb-10 bg-slate-900 flex flex-col transition-all duration-300 translate-y-full opacity-0 z-10">
-              
-              <!-- App 頂部工具列 -->
-              <div class="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between bg-slate-900/90">
-                <button onclick="handleBackGesture()" class="text-blue-400 text-xs flex items-center gap-1 font-medium active:opacity-60">
-                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
-                  <span id="appBackLabel">主畫面</span>
+    <!-- ==================== 桌面版黏性主導覽列 ==================== -->
+    <nav class="hidden md:block sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-brand-olive/15 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4">
+            <div class="flex items-center justify-center gap-2 py-2.5" id="desktop-nav">
+                <button onclick="switchMainTab('itinerary')" data-tab="itinerary" class="nav-btn px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition">
+                    <i data-lucide="map" class="w-4 h-4"></i> 每日行程表
                 </button>
-                <span id="currentAppTitle" class="text-xs font-semibold text-white">備忘錄 - 文字手勢練習</span>
-                <span class="text-xs text-slate-500">完成</span>
-              </div>
-
-              <!-- App 主體滾動內容 (支援返回頂部測試) -->
-              <div id="appContentScroll" class="flex-1 overflow-y-auto p-4 space-y-4 text-xs text-slate-300 hide-scrollbar">
-                <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-amber-200 text-[11px] leading-relaxed">
-                  💡 <b>文字手勢演練區：</b>
-                  <ul class="list-disc list-inside mt-1 space-y-0.5 text-slate-300">
-                    <li>雙擊文字：快速反白單字</li>
-                    <li>長按空白鍵：滑動移動游標</li>
-                    <li>三指捏合/張開：複製/貼上</li>
-                  </ul>
-                </div>
-
-                <!-- 模擬可編輯文字區塊 -->
-                <div class="relative">
-                  <label class="block text-[11px] text-slate-400 mb-1">文字編輯游標體驗：</label>
-                  <div id="editableTextContainer" class="p-3 bg-slate-800 rounded-xl border border-slate-700 min-h-[90px] text-sm text-slate-100 select-text leading-relaxed tracking-wide">
-                    Apple iOS 提供了強大多點觸控手勢。雙擊選取這個詞彙，使用三指捏合進行複製。
-                  </div>
-                </div>
-
-                <!-- 模擬長頁面以測試 Scroll to Top -->
-                <div class="space-y-2 pt-2 border-t border-slate-800 text-[11px] text-slate-400">
-                  <p class="font-medium text-slate-300">向下滾動此內容，再點擊「頂部時間狀態列」可一鍵直達頂端：</p>
-                  <div class="p-2.5 bg-slate-800/60 rounded-lg">文章段落 1：iOS 原生手勢讓大螢幕操作輕鬆流暢。</div>
-                  <div class="p-2.5 bg-slate-800/60 rounded-lg">文章段落 2：左側邊緣向右滑動，即可順暢返回前頁。</div>
-                  <div class="p-2.5 bg-slate-800/60 rounded-lg">文章段落 3：底部長條滑動可無縫切換相鄰 App。</div>
-                  <div class="p-2.5 bg-slate-800/60 rounded-lg">文章段落 4：掌握三指手勢能讓文字編輯事半功倍！</div>
-                </div>
-              </div>
-
-              <!-- 模擬虛擬鍵盤與空白鍵游標移動條 -->
-              <div id="virtualKeyboard" class="bg-slate-950 border-t border-slate-800 p-2 text-center">
-                <div class="text-[10px] text-slate-400 mb-1">虛擬觸控板測試：長按空白鍵並左右拖曳移動游標</div>
-                <div class="flex justify-center">
-                  <button id="spaceKeyBtn" class="w-48 py-2.5 bg-slate-800 hover:bg-slate-700 active:bg-blue-600 rounded-lg text-xs font-semibold text-slate-200 border border-slate-700 transition select-none flex items-center justify-center gap-2">
-                    <span>空白鍵 (Space)</span>
-                  </button>
-                </div>
-              </div>
+                <button onclick="switchMainTab('guide')" data-tab="guide" class="nav-btn px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition">
+                    <i data-lucide="compass" class="w-4 h-4"></i> 景點・美食・住宿導覽
+                </button>
+                <button onclick="switchMainTab('rooms')" data-tab="rooms" class="nav-btn px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition">
+                    <i data-lucide="bed-double" class="w-4 h-4"></i> 旅客住宿分配表
+                </button>
+                <button onclick="switchMainTab('notice')" data-tab="notice" class="nav-btn px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition">
+                    <i data-lucide="clipboard-check" class="w-4 h-4"></i> 行前須知與打包
+                </button>
             </div>
-
-            <div id="appSwitcherOverlay" class="absolute inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 transition-all duration-300 opacity-0 pointer-events-none z-20">
-              <div class="w-full flex flex-col items-center">
-                <div class="text-xs text-blue-400 font-semibold mb-3 flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-blue-400 animate-ping"></span>
-                  多工切換器 (App Switcher)
-                </div>
-                
-                <!-- 卡片滾動列 -->
-                <div class="flex items-center gap-4 overflow-x-auto max-w-full py-2 px-4 hide-scrollbar">
-                  <!-- 卡片 1: 備忘錄 -->
-                  <div onclick="selectSwitcherApp('notes')" class="w-44 h-64 bg-slate-800 rounded-3xl p-3 border border-slate-700 shadow-2xl flex flex-col justify-between cursor-pointer hover:border-blue-500 transition group hover:scale-105 shrink-0">
-                    <div class="flex items-center gap-2">
-                      <span class="text-base">📝</span>
-                      <span class="text-xs font-bold text-white">備忘錄</span>
-                    </div>
-                    <div class="text-[10px] text-slate-400 p-2 bg-slate-900 rounded-xl">文字手勢練習工作區</div>
-                    <button class="text-[10px] text-blue-400 group-hover:underline">點擊切換進入</button>
-                  </div>
-
-                  <!-- 卡片 2: Safari -->
-                  <div onclick="selectSwitcherApp('safari')" class="w-44 h-64 bg-slate-800 rounded-3xl p-3 border border-slate-700 shadow-2xl flex flex-col justify-between cursor-pointer hover:border-blue-500 transition group hover:scale-105 shrink-0">
-                    <div class="flex items-center gap-2">
-                      <span class="text-base">🧭</span>
-                      <span class="text-xs font-bold text-white">Safari</span>
-                    </div>
-                    <div class="text-[10px] text-slate-400 p-2 bg-slate-900 rounded-xl">蘋果官方手勢規格總覽</div>
-                    <button class="text-[10px] text-blue-400 group-hover:underline">點擊切換進入</button>
-                  </div>
-                </div>
-                <div class="text-[10px] text-slate-400 mt-3">輕點卡片開啟，或向上滑出關閉 App</div>
-              </div>
-            </div>
-
-            <div id="controlCenterOverlay" class="absolute inset-0 ios-sheet-blur p-5 pt-14 flex flex-col justify-between transition-all duration-300 -translate-y-full opacity-0 pointer-events-none z-30">
-              <div>
-                <div class="flex justify-between items-center mb-4">
-                  <span class="text-xs font-bold tracking-wider text-slate-400 uppercase">控制中心 (Control Center)</span>
-                  <button onclick="closeSheet('controlCenter')" class="text-xs text-slate-400 hover:text-white">✕ 關閉</button>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                  <!-- 通訊模組 -->
-                  <div class="bg-slate-800/80 rounded-2xl p-3 grid grid-cols-2 gap-2 border border-white/10">
-                    <button class="p-2 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow">📡</button>
-                    <button class="p-2 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow">📶</button>
-                    <button class="p-2 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow">🌐</button>
-                    <button class="p-2 rounded-xl bg-slate-700 text-slate-300 flex items-center justify-center">✈️</button>
-                  </div>
-                  <!-- 播放音樂模組 -->
-                  <div class="bg-slate-800/80 rounded-2xl p-3 border border-white/10 flex flex-col justify-between">
-                    <div class="text-[11px] text-slate-300 font-medium">現正播放</div>
-                    <div class="text-[10px] text-slate-400 truncate">Apple Music · Swift Sound</div>
-                    <div class="flex justify-around text-sm"><span>⏮</span><span>▶️</span><span>⏭</span></div>
-                  </div>
-                  <!-- 亮度調節與音量 -->
-                  <div class="bg-slate-800/80 rounded-2xl p-3 border border-white/10 flex items-center justify-around">
-                    <div class="w-8 h-20 bg-slate-700 rounded-xl overflow-hidden relative flex flex-col justify-end p-1">
-                      <div class="w-full bg-white rounded-lg h-3/4"></div>
-                    </div>
-                    <div class="w-8 h-20 bg-slate-700 rounded-xl overflow-hidden relative flex flex-col justify-end p-1">
-                      <div class="w-full bg-blue-500 rounded-lg h-1/2"></div>
-                    </div>
-                  </div>
-                  <!-- 手電筒與計時器 -->
-                  <div class="grid grid-cols-2 gap-2">
-                    <button class="bg-slate-800/80 rounded-2xl flex items-center justify-center text-xl border border-white/10 active:bg-blue-600">🔦</button>
-                    <button class="bg-slate-800/80 rounded-2xl flex items-center justify-center text-xl border border-white/10 active:bg-blue-600">⏱</button>
-                    <button class="bg-slate-800/80 rounded-2xl flex items-center justify-center text-xl border border-white/10 active:bg-blue-600">🧮</button>
-                    <button class="bg-slate-800/80 rounded-2xl flex items-center justify-center text-xl border border-white/10 active:bg-blue-600">📸</button>
-                  </div>
-                </div>
-              </div>
-              <div class="text-center text-[10px] text-slate-400 pb-4">從底部向上滑動以關閉控制中心</div>
-            </div>
-
-            <div id="spotlightOverlay" class="absolute inset-0 bg-slate-950/85 backdrop-blur-md pt-16 px-4 flex flex-col transition-all duration-300 -translate-y-full opacity-0 pointer-events-none z-30">
-              <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700 rounded-2xl px-3 py-2.5 shadow-lg">
-                <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                <input type="text" placeholder="搜尋 App、聯絡人、設定與網頁..." class="bg-transparent text-xs text-white placeholder-slate-400 flex-1 outline-none">
-                <button onclick="closeSheet('spotlight')" class="text-xs text-blue-400">取消</button>
-              </div>
-              <div class="mt-4 space-y-2">
-                <div class="text-[11px] font-bold text-slate-400">建議搜尋</div>
-                <div class="flex flex-wrap gap-2 text-xs">
-                  <span class="px-2.5 py-1 bg-slate-800 rounded-lg text-slate-300">天氣</span>
-                  <span class="px-2.5 py-1 bg-slate-800 rounded-lg text-slate-300">行事曆</span>
-                  <span class="px-2.5 py-1 bg-slate-800 rounded-lg text-slate-300">匯率計算</span>
-                </div>
-              </div>
-            </div>
-
-            <div id="notificationCenterOverlay" class="absolute inset-0 ios-sheet-blur pt-14 px-4 flex flex-col justify-between transition-all duration-300 -translate-y-full opacity-0 pointer-events-none z-30">
-              <div>
-                <div class="flex justify-between items-center mb-3">
-                  <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">通知中心 (Notifications)</span>
-                  <button onclick="closeSheet('notificationCenter')" class="text-xs text-slate-400 hover:text-white">✕ 關閉</button>
-                </div>
-                <div class="space-y-2.5">
-                  <div class="p-3 bg-slate-800/80 rounded-2xl border border-white/10 text-xs shadow-md">
-                    <div class="flex justify-between text-slate-400 text-[10px] mb-1">
-                      <span class="font-semibold text-slate-200">行事曆</span>
-                      <span>10 分鐘前</span>
-                    </div>
-                    <div class="font-bold text-white">下午 2:00 iOS 手勢操作線上複習</div>
-                    <div class="text-slate-300 text-[11px] mt-0.5">請準備好你的 iPhone 進行手勢操作體驗</div>
-                  </div>
-                  <div class="p-3 bg-slate-800/80 rounded-2xl border border-white/10 text-xs shadow-md">
-                    <div class="flex justify-between text-slate-400 text-[10px] mb-1">
-                      <span class="font-semibold text-slate-200">提醒事項</span>
-                      <span>1 小時前</span>
-                    </div>
-                    <div class="font-bold text-white">練習三指複製與貼上手勢</div>
-                  </div>
-                </div>
-              </div>
-              <div class="text-center text-[10px] text-slate-400 pb-4">從底部向上滑動以收合通知中心</div>
-            </div>
-
-          </div>
-
-          <div id="homeBarContainer" class="absolute bottom-0 left-0 right-0 h-9 flex items-center justify-center z-40 cursor-grab active:cursor-grabbing hover:bg-white/5 transition" title="iOS 核心導覽條 (Home Bar)">
-            <div id="homeBar" class="w-36 h-1.5 bg-white/80 rounded-full shadow-md transition-all duration-200 pointer-events-none"></div>
-          </div>
-
-          <!-- 互動回饋 Toast 提示泡泡 -->
-          <div id="gestureToast" class="absolute top-16 left-1/2 -translate-x-1/2 px-4 py-2 bg-slate-900/90 border border-blue-500/50 text-blue-300 text-xs font-semibold rounded-2xl shadow-xl backdrop-blur-md opacity-0 transition-all duration-300 pointer-events-none z-50 flex items-center gap-2">
-            <span id="toastIcon">✨</span>
-            <span id="toastMsg">手勢已觸發</span>
-          </div>
-
         </div>
-      </div>
-    </section>
+    </nav>
 
-    <section class="lg:col-span-7 flex flex-col gap-5 w-full">
-      
-      <!-- 練習模式面板 (Practice Challenge View) -->
-      <div id="panelPractice" class="space-y-4">
-        
-        <!-- 當前關卡卡片 -->
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl relative overflow-hidden">
-          <div class="absolute -right-6 -top-6 w-32 h-32 bg-blue-600/10 rounded-full blur-2xl pointer-events-none"></div>
+    <!-- ==================== 主要內容容器 ==================== -->
+    <main class="max-w-5xl mx-auto px-4 py-6">
 
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div class="flex items-center gap-2">
-              <span id="questBadge" class="text-xs font-bold px-2.5 py-1 bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-lg">
-                關卡 1 / 8
-              </span>
-              <span id="questCategory" class="text-xs text-slate-400 font-medium">系統核心導覽</span>
+        <!-- ==================== 分頁 1：每日行程表 ==================== -->
+        <section id="tab-itinerary" class="tab-section space-y-5">
+            <!-- 集合快訊提醒條 -->
+            <div class="bg-brand-cream border border-brand-orange/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+                <div class="flex items-start gap-3">
+                    <div class="bg-brand-orange text-white p-2 rounded-xl shrink-0 mt-0.5">
+                        <i data-lucide="bus" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-stone-900 text-sm md:text-base">Day 1 出發提醒：12/17 早上 06:30 集合，07:00 準時發車</h2>
+                        <p class="text-xs md:text-sm text-stone-600 mt-0.5">集合地點：屏東市長耘花園（屏東市瑞光路三段）｜點選下方有「查看特色」標籤的卡片即可閱讀詳細介紹！</p>
+                    </div>
+                </div>
+                <span class="inline-flex items-center gap-1 text-xs font-bold text-brand-oliveDark bg-white/80 px-3 py-1.5 rounded-full self-start sm:self-center shrink-0">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-brand-orange"></i> 點擊項目看必體驗
+                </span>
             </div>
-            <!-- 完成度進度條 -->
-            <div class="flex items-center gap-2">
-              <span class="text-xs text-slate-400">總進度</span>
-              <div class="w-24 h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700/50">
-                <div id="questProgressBar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-400 w-1/8 transition-all duration-500"></div>
-              </div>
-              <span id="questPercentText" class="text-xs font-bold text-slate-200">12%</span>
-            </div>
-          </div>
 
-          <!-- 關卡標題與手勢說明 -->
-          <h2 id="questTitle" class="text-xl sm:text-2xl font-bold text-white mb-2 flex items-center gap-2">
-            返回主畫面 (Home)
-          </h2>
-          <p id="questDesc" class="text-sm text-slate-300 leading-relaxed mb-4">
-            在任何開啟的 App 內，由螢幕底部橫條（Home Bar）<b>快速向上滑動</b>，即可順暢回到桌面。
-          </p>
-
-          <!-- 動作指引視覺圖解 -->
-          <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-4 flex items-center justify-between mb-4">
-            <div class="flex items-center gap-3">
-              <div id="questGestureIcon" class="w-12 h-12 rounded-2xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-2xl">
-                ⬆️
-              </div>
-              <div>
-                <div class="text-xs text-slate-400">手勢要求</div>
-                <div id="questGestureRule" class="text-sm font-semibold text-slate-100">從螢幕底線快速向上滑過</div>
-              </div>
+            <!-- 四天切換按鈕 (手機可橫向滑動) -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="day-selector">
+                <!-- 由 JS 動態渲染 Day 1 - Day 4 按鈕 -->
             </div>
-            <button onclick="playGestureDemonstration()" class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded-xl transition border border-slate-600 flex items-center gap-1.5 shadow-sm">
-              <span>▶️</span> 播放示範軌跡
+
+            <!-- 當日行程摘要卡片 -->
+            <div id="day-header-card" class="bg-white rounded-2xl p-4 md:p-5 border border-stone-200/80 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <!-- 由 JS 動態渲染 -->
+            </div>
+
+            <!-- 行程時間軸容器 -->
+            <div id="timeline-container" class="relative pl-4 sm:pl-6 space-y-4 before:content-[''] before:absolute before:left-[15px] sm:before:left-[23px] before:top-4 before:bottom-4 before:w-0.5 before:bg-brand-olive/25">
+                <!-- 由 JS 動態渲染時間軸卡片 -->
+            </div>
+
+            <!-- 行程底部備註 -->
+            <div class="bg-white rounded-2xl p-4 border border-brand-teal/30 flex items-center gap-3 text-sm text-stone-600 shadow-sm">
+                <i data-lucide="info" class="w-5 h-5 text-brand-tealDark shrink-0"></i>
+                <p><strong class="text-stone-800">貼心備註：</strong>如遇氣候狀況不佳或交通路況因素而需要更改行程時，領隊雅玟屆時將與夥伴們協調調整！</p>
+            </div>
+        </section>
+
+        <!-- ==================== 分頁 2：景點・美食・住宿導覽 ==================== -->
+        <section id="tab-guide" class="tab-section hidden space-y-5">
+            <div class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-soft">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-black text-stone-900 flex items-center gap-2">
+                            <i data-lucide="compass" class="w-6 h-6 text-brand-olive"></i>
+                            特色景點・在地餐食・精選住宿
+                        </h2>
+                        <p class="text-sm text-stone-500 mt-1">點選任一張卡片，快速掌握地點特色、必體驗亮點與 Google 地圖位置。</p>
+                    </div>
+                    <!-- 分類篩選膠囊按鈕 -->
+                    <div class="flex flex-wrap gap-2" id="guide-filters">
+                        <button onclick="filterGuide('all')" data-filter="all" class="guide-filter-btn px-4 py-2 rounded-xl text-xs font-bold transition">全部 (20)</button>
+                        <button onclick="filterGuide('spot')" data-filter="spot" class="guide-filter-btn px-4 py-2 rounded-xl text-xs font-bold transition">旅遊景點</button>
+                        <button onclick="filterGuide('food')" data-filter="food" class="guide-filter-btn px-4 py-2 rounded-xl text-xs font-bold transition">餐食饗宴</button>
+                        <button onclick="filterGuide('hotel')" data-filter="hotel" class="guide-filter-btn px-4 py-2 rounded-xl text-xs font-bold transition">精選住宿</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 導覽卡片網格 -->
+            <div id="guide-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- 由 JS 動態渲染 -->
+            </div>
+        </section>
+
+        <!-- ==================== 分頁 3：旅客住宿分配表 ==================== -->
+        <section id="tab-rooms" class="tab-section hidden space-y-5">
+            <div class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-soft space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-black text-stone-900 flex items-center gap-2">
+                            <i data-lucide="bed-double" class="w-6 h-6 text-brand-tealDark"></i>
+                            旅客住宿分配表
+                        </h2>
+                        <p class="text-sm text-stone-500 mt-1">
+                            <span class="inline-block bg-brand-cream text-brand-tangerine font-bold px-2 py-0.5 rounded-md mr-1">房號當天宣布</span>
+                            每位名單<strong>第一位為鑰匙保管者</strong>。可輸入姓名快速查詢三晚房型！
+                        </p>
+                    </div>
+                    <!-- 姓名快速搜尋框 -->
+                    <div class="relative w-full md:w-72">
+                        <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="room-search" oninput="renderRoomTable()" placeholder="輸入旅客姓名搜尋（例：雅玟、冠佑）"
+                            class="w-full pl-10 pr-9 py-2.5 bg-brand-creamSoft border border-brand-olive/30 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange transition">
+                        <button onclick="clearRoomSearch()" id="clear-search-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700">
+                            <i data-lucide="x-circle" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 快速點選飯店介紹按鈕 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-stone-100">
+                    <button onclick="openDetailModal('pin_hotel')" class="flex items-center justify-between bg-brand-teal/10 hover:bg-brand-teal/20 text-brand-tealDark px-3.5 py-2.5 rounded-xl text-xs font-bold transition">
+                        <span>12/17 品文旅飯店</span>
+                        <span class="flex items-center gap-1">看介紹 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></span>
+                    </button>
+                    <button onclick="openDetailModal('shanghetu')" class="flex items-center justify-between bg-brand-olive/10 hover:bg-brand-olive/20 text-brand-oliveDark px-3.5 py-2.5 rounded-xl text-xs font-bold transition">
+                        <span>12/18 上河圖渡假會館</span>
+                        <span class="flex items-center gap-1">看介紹 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></span>
+                    </button>
+                    <button onclick="openDetailModal('keting')" class="flex items-center justify-between bg-brand-orange/10 hover:bg-brand-orange/20 text-brand-tangerine px-3.5 py-2.5 rounded-xl text-xs font-bold transition">
+                        <span>12/19 客亭商旅</span>
+                        <span class="flex items-center gap-1">看介紹 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 桌面版表格 & 手機版卡片容器 -->
+            <div id="room-list-container">
+                <!-- 由 JS 動態渲染 (自動適應手機卡片與桌面表格) -->
+            </div>
+        </section>
+
+        <!-- ==================== 分頁 4：行前須知與打包 ==================== -->
+        <section id="tab-notice" class="tab-section hidden space-y-5">
+            <!-- 氣候與集合資訊卡 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white rounded-2xl p-5 border-t-4 border-brand-orange shadow-soft">
+                    <h3 class="font-black text-lg text-stone-900 flex items-center gap-2 mb-3">
+                        <i data-lucide="clock" class="w-5 h-5 text-brand-orange"></i> 集合與回程資訊
+                    </h3>
+                    <ul class="space-y-2.5 text-sm text-stone-700">
+                        <li class="flex items-start gap-2.5">
+                            <span class="font-bold text-brand-tangerine shrink-0">集合時間：</span>
+                            <span>Day 1 (12/17) 早上 <strong>06:30 集合，07:00 準時發車</strong>（逾時不候）。</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="font-bold text-brand-tangerine shrink-0">集合地點：</span>
+                            <span>屏東市長耘花園（屏東市瑞光路三段）。</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="font-bold text-brand-tangerine shrink-0">回程預估：</span>
+                            <span>Day 4 (12/20) 預計晚間 19:30～21:30 返抵屏東長耘花園（依當日實際路況調整）。</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border-t-4 border-brand-olive shadow-soft">
+                    <h3 class="font-black text-lg text-stone-900 flex items-center gap-2 mb-3">
+                        <i data-lucide="cloud-rain-wind" class="w-5 h-5 text-brand-olive"></i> 12 月中旬穿搭與裝備建議
+                    </h3>
+                    <p class="text-xs text-stone-500 mb-2.5">適逢冬季東北季風，北台灣（宜蘭）、高山（太平山）與花東縱谷氣候與南部屏東溫差極大。</p>
+                    <ul class="space-y-2 text-sm text-stone-700">
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="shirt" class="w-4 h-4 text-brand-olive shrink-0 mt-1"></i>
+                            <span><strong>洋蔥式多層次穿法：</strong>「排汗內層 + 保暖中層（毛衣/刷毛）+ 防風防水厚外套」，並備妥毛帽、圍巾、手套與保暖厚襪。</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="footprints" class="w-4 h-4 text-brand-olive shrink-0 mt-1"></i>
+                            <span><strong>舒適防滑鞋：</strong>見晴懷古步道、羅東林場與粉鳥林等景點有木棧道與碎石路，請穿著防滑運動鞋或健走鞋。</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 互動式行前打包清單 (可勾選並自動儲存) -->
+            <div class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-soft">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-black text-lg text-stone-900 flex items-center gap-2">
+                            <i data-lucide="check-square" class="w-5 h-5 text-brand-tealDark"></i> 互動式行李檢查清單
+                        </h3>
+                        <p class="text-xs text-stone-500 mt-0.5">點選項目打勾，系統會自動幫你記錄在手機裡，打包不遺漏！</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span id="checklist-progress" class="text-xs font-bold bg-brand-cream text-brand-oliveDark px-3 py-1 rounded-full">已完成 0 / 10</span>
+                        <button onclick="resetChecklist()" class="text-xs text-stone-400 hover:text-brand-tangerine underline">全部重設</button>
+                    </div>
+                </div>
+                <div id="packing-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <!-- 由 JS 動態渲染 -->
+                </div>
+            </div>
+
+            <!-- 旅遊注意事項 (摺疊展開卡片) -->
+            <div class="bg-white rounded-2xl border border-stone-200/80 shadow-soft overflow-hidden">
+                <button onclick="toggleAccordion('notice-rules')" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-brand-creamSoft/60 transition">
+                    <span class="font-black text-base md:text-lg text-stone-900 flex items-center gap-2">
+                        <i data-lucide="alert-circle" class="w-5 h-5 text-brand-tangerine"></i> 團體旅遊注意事項（請詳閱）
+                    </span>
+                    <i data-lucide="chevron-down" id="icon-notice-rules" class="w-5 h-5 text-stone-500 transition-transform duration-200 rotate-180"></i>
+                </button>
+                <div id="notice-rules" class="px-5 pb-5 border-t border-stone-100">
+                    <ul class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2.5 pt-4 text-sm text-stone-700">
+                        <li class="flex items-start gap-2"><span class="text-brand-orange font-bold">•</span> 嚴守「十分鐘前」報到原則，下車前請記住車號與開車時間，避免全車等候。</li>
+                        <li class="flex items-start gap-2"><span class="text-brand-orange font-bold">•</span> 請務必攜帶<strong>身分證、健保卡</strong>（太平山入園核對或醫療備用）。</li>
+                        <li class="flex items-start gap-2"><span class="text-brand-orange font-bold">•</span> 泡湯或使用泳池設施（如品文旅），請自備<strong>泳衣、泳帽</strong>。</li>
+                        <li class="flex items-start gap-2"><span class="text-brand-orange font-bold">•</span> 個人隨身藥品請自備：如暈車藥、感冒藥、防蚊液、防曬乳等。</li>
+                        <li class="flex items-start gap-2"><span class="text-brand-orange font-bold">•</span> 建議多攜帶盥洗衣物、個人盥洗用品、大毛巾及雨具。</li>
+                        <li class="flex items-start gap-2"><span class="text-brand-orange font-bold">•</span> 請勿攜帶寵物及危險物品參與行程。</li>
+                        <li class="flex items-start gap-2"><span class="text-brand-orange font-bold">•</span> 車行途中請坐好並保持車內環境整潔；貴重物品（金錢、相機等）請隨身妥善保管。</li>
+                        <li class="flex items-start gap-2"><span class="text-brand-orange font-bold">•</span> 行程車行時間僅供參考，遇路況或人潮將視情況前後微調；歡迎自備康樂歌曲增添旅途樂趣！</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 防暈車 17 招貼心小常識 -->
+            <div class="bg-white rounded-2xl border border-stone-200/80 shadow-soft overflow-hidden">
+                <button onclick="toggleAccordion('notice-motion')" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-brand-creamSoft/60 transition">
+                    <span class="font-black text-base md:text-lg text-stone-900 flex items-center gap-2">
+                        <i data-lucide="heart-pulse" class="w-5 h-5 text-brand-tealDark"></i> 貼心小常識：防暈車、暈船、暈機 17 招
+                    </span>
+                    <i data-lucide="chevron-down" id="icon-notice-motion" class="w-5 h-5 text-stone-500 transition-transform duration-200"></i>
+                </button>
+                <div id="notice-motion" class="hidden px-5 pb-5 border-t border-stone-100">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-4 text-sm" id="motion-tips-grid">
+                        <!-- 由 JS 動態渲染 17 招 -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 頁尾勵志小語 ==================== -->
+        <footer class="mt-10 bg-gradient-to-br from-brand-olive to-brand-oliveDark text-white rounded-3xl p-6 md:p-8 text-center shadow-soft relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-brand-cream/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+            <div class="relative z-10 max-w-2xl mx-auto space-y-2">
+                <div class="inline-flex items-center gap-1.5 text-brand-cream text-xs font-bold tracking-widest uppercase mb-1">
+                    <i data-lucide="sun" class="w-4 h-4"></i> 旅途勵志小語
+                </div>
+                <p class="text-base md:text-lg font-bold leading-relaxed">「一個人的快樂，不是因為他擁有得多，而是因為他計較得少。」</p>
+                <p class="text-sm md:text-base text-brand-cream/90">「讚美如花香，芬芳而怡人，助人如冬陽，適時而溫暖。」</p>
+                <div class="pt-4 mt-4 border-t border-white/15 text-xs text-white/75">
+                    恆富祥營造有限公司 2026 宜蘭四天三夜活動手冊｜祝各位夥伴旅途平安愉快！
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- ==================== 手機版底部固定導覽列 ==================== -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] px-2 py-1.5">
+        <div class="grid grid-cols-4 gap-1" id="mobile-nav">
+            <button onclick="switchMainTab('itinerary')" data-tab="itinerary" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+                <i data-lucide="map" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[11px] font-bold">行程表</span>
             </button>
-          </div>
-
-          <!-- 關卡切換按鈕組 -->
-          <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
-            <button onclick="prevQuest()" id="btnPrevQuest" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition disabled:opacity-30 disabled:pointer-events-none">
-              ← 上一關
+            <button onclick="switchMainTab('guide')" data-tab="guide" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+                <i data-lucide="compass" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[11px] font-bold">景點美食</span>
             </button>
-            <div class="flex items-center gap-2">
-              <button onclick="skipQuest()" class="px-3 py-2 rounded-xl hover:bg-slate-800 text-xs text-slate-400 transition">
-                跳過
-              </button>
-              <button onclick="nextQuest()" id="btnNextQuest" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white shadow-lg shadow-blue-600/30 transition flex items-center gap-1.5">
-                下一關 →
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl">
-          <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
-            <span>🎯</span> 所有手勢任務清單 (點選可直接練習)
-          </h3>
-          <div id="questListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <!-- 動態注入各關卡清單按鈕 -->
-          </div>
-        </div>
-
-      </div>
-
-      <div id="panelSandbox" class="hidden space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
-          <h2 class="text-lg font-bold text-white mb-2 flex items-center gap-2">
-            📱 自由沙盒體驗模式 (Free Play)
-          </h2>
-          <p class="text-xs text-slate-300 leading-relaxed mb-4">
-            在左側模擬手機上自由體驗所有 iOS 手勢。你可以開啟不同 App、滑動底線切換分頁、下拉呼叫控制中心，或是長按圖示。
-          </p>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div class="p-3 bg-slate-800/70 border border-slate-700/60 rounded-2xl space-y-1">
-              <div class="font-bold text-blue-400 flex items-center gap-1.5">
-                <span>🔄</span> 多工與底線手勢
-              </div>
-              <p class="text-slate-300">底部向上輕滑：返回主畫面</p>
-              <p class="text-slate-300">底部向上滑並停頓：呼叫 App Switcher</p>
-              <p class="text-slate-300">底線左右滑動：快速在相鄰 App 間切換</p>
-            </div>
-
-            <div class="p-3 bg-slate-800/70 border border-slate-700/60 rounded-2xl space-y-1">
-              <div class="font-bold text-indigo-400 flex items-center gap-1.5">
-                <span>⚡</span> 系統面板下拉
-              </div>
-              <p class="text-slate-300">右上角往下刷：開啟控制中心</p>
-              <p class="text-slate-300">頂部左/中往下刷：開啟通知中心</p>
-              <p class="text-slate-300">桌面中央往下刷：開啟 Spotlight 搜尋</p>
-            </div>
-
-            <div class="p-3 bg-slate-800/70 border border-slate-700/60 rounded-2xl space-y-1">
-              <div class="font-bold text-emerald-400 flex items-center gap-1.5">
-                <span>👆</span> 點擊與長按
-              </div>
-              <p class="text-slate-300">長按 App 圖示：觸發快捷動作選單</p>
-              <p class="text-slate-300">點擊頂端時間狀態列：一鍵快速返回最頂端</p>
-              <p class="text-slate-300">在 App 內左側邊緣右滑：返回上一頁</p>
-            </div>
-
-            <div class="p-3 bg-slate-800/70 border border-slate-700/60 rounded-2xl space-y-1">
-              <div class="font-bold text-amber-400 flex items-center gap-1.5">
-                <span>✍️</span> 鍵盤游標與文字
-              </div>
-              <p class="text-slate-300">開啟「備忘錄」後長按空白鍵滑動游標</p>
-              <p class="text-slate-300">雙擊選詞、三指捏合進行複製</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="panelGuide" class="hidden space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div>
-              <h2 class="text-lg font-bold text-white">Apple iOS 手勢速查檢索手冊</h2>
-              <p class="text-xs text-slate-400">點選任一手勢後方的「立即練習」按鈕，模擬器將自動載入對應情境</p>
-            </div>
-            <!-- 分類篩選 -->
-            <div class="flex flex-wrap gap-1.5 text-xs">
-              <button onclick="filterGuideTable('all')" class="guide-filter-btn px-2.5 py-1 rounded-lg bg-blue-600 text-white font-medium">全部</button>
-              <button onclick="filterGuideTable('nav')" class="guide-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white">系統導覽</button>
-              <button onclick="filterGuideTable('home')" class="guide-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white">主畫面</button>
-              <button onclick="filterGuideTable('text')" class="guide-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white">文字編輯</button>
-            </div>
-          </div>
-
-          <!-- 響應式表格 -->
-          <div class="overflow-x-auto rounded-2xl border border-slate-800">
-            <table class="w-full text-left text-xs text-slate-300">
-              <thead class="bg-slate-800/80 text-slate-200 uppercase font-semibold text-[11px] border-b border-slate-700/60">
-                <tr>
-                  <th class="py-3 px-3">手勢動作</th>
-                  <th class="py-3 px-3">操作位置</th>
-                  <th class="py-3 px-3">功能效果</th>
-                  <th class="py-3 px-3 text-center">互動操作</th>
-                </tr>
-              </thead>
-              <tbody id="guideTableBody" class="divide-y divide-slate-800/60 font-normal">
-                <!-- 動態注入表格內容 -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-    </section>
-
-  </main>
-
-  <script>
-    /* ==========================================================================
-       狀態管理與全域設定 (State & Global Config)
-       ========================================================================== */
-    const state = {
-      soundEnabled: true,
-      currentTab: 'practice',
-      currentQuestIndex: 0,
-      currentApp: null, // null = home, 'notes', 'safari', 'photos', 'settings'
-      isAppSwitcherOpen: false,
-      isControlCenterOpen: false,
-      isNotificationCenterOpen: false,
-      isSpotlightOpen: false,
-      touchStartPos: null,
-      touchStartTime: 0,
-      isSpaceKeyHeld: false,
-      cursorPosition: 0,
-    };
-
-    /* 關卡清單資料庫 (Practice Quests Database) */
-    const quests = [
-      {
-        id: 'home_swipe',
-        category: '系統核心導覽',
-        title: '返回主畫面 (Home)',
-        description: '在任何已開啟的 App 內，從螢幕底部橫條（Home Bar）快速向上滑動，即可順暢回到桌面。',
-        rule: '由底部橫條快速向上滑過',
-        icon: '⬆️',
-        targetGesture: 'SWIPE_UP_HOME',
-        initScenario: () => launchApp('notes', false),
-      },
-      {
-        id: 'app_switcher',
-        category: '系統核心導覽',
-        title: '開啟多工切換器 (App Switcher)',
-        description: '由螢幕底部邊緣向上滑動至約三分之一處稍作停頓（約 0.4 秒）後放開，即可檢視所有背景執行中的 App。',
-        rule: '向上滑動並停頓約 0.4 秒後放開',
-        icon: '⏸️',
-        targetGesture: 'SWIPE_UP_PAUSE',
-        initScenario: () => launchApp('safari', false),
-      },
-      {
-        id: 'home_bar_switch',
-        category: '系統核心導覽',
-        title: '快速切換相鄰 App (底線切換)',
-        description: '在螢幕最底部的橫條上直接向左或向右水平滑動，無需開啟多工後台即可瞬間在前後兩個 App 間穿梭。',
-        rule: '在底部橫條上向右滑動',
-        icon: '↔️',
-        targetGesture: 'SWIPE_HOMEBAR_HORIZONTAL',
-        initScenario: () => launchApp('notes', false),
-      },
-      {
-        id: 'control_center',
-        category: '快捷控制',
-        title: '開啟控制中心 (Control Center)',
-        description: '從螢幕右上角邊緣（電池與訊號圖示區域）垂直向下滑動，即可呼叫控制中心以調整 Wi-Fi、亮度與快捷工具。',
-        rule: '從螢幕右上角向下滑動',
-        icon: '↘️',
-        targetGesture: 'SWIPE_DOWN_TOP_RIGHT',
-        initScenario: () => returnToHome(false),
-      },
-      {
-        id: 'spotlight',
-        category: '搜尋與主畫面',
-        title: '啟動 Spotlight 智慧搜尋',
-        description: '在主畫面任意空白處，按住螢幕中央向下滑動，即可開啟全域智慧搜尋，可尋找聯絡人、網頁或計算數值。',
-        rule: '在桌面中央向下輕滑',
-        icon: '⬇️',
-        targetGesture: 'SWIPE_DOWN_CENTER',
-        initScenario: () => returnToHome(false),
-      },
-      {
-        id: 'notification_center',
-        category: '通知與檢視',
-        title: '開啟通知中心 (Notification Center)',
-        description: '從螢幕頂部左側或中央動態島邊緣垂直向下滑動，即可展開查看最新推播與過往通知。',
-        rule: '從螢幕頂部中央向下滑動',
-        icon: '↙️',
-        targetGesture: 'SWIPE_DOWN_TOP_LEFT',
-        initScenario: () => returnToHome(false),
-      },
-      {
-        id: 'scroll_to_top',
-        category: '高效瀏覽',
-        title: '快速返回頁面頂端 (Scroll to Top)',
-        description: '當瀏覽長篇網頁或備忘錄時，輕點螢幕頂部的時間或狀態列，頁面便會自動平滑捲動回到最上方！',
-        rule: '輕點螢幕頂部的時間狀態列',
-        icon: '👆',
-        targetGesture: 'TAP_STATUS_BAR',
-        initScenario: () => {
-          launchApp('notes', false);
-          const scroll = document.getElementById('appContentScroll');
-          if (scroll) scroll.scrollTop = 250;
-        },
-      },
-      {
-        id: 'back_edge_swipe',
-        category: '系統核心導覽',
-        title: '由左邊緣右滑返回上一頁 (Back)',
-        description: '在絕大多數支援層級瀏覽的 App 中，從螢幕最左側邊緣向右輕滑，能最自然地回到上一層頁面。',
-        rule: '從左側邊緣向右滑動',
-        icon: '👉',
-        targetGesture: 'SWIPE_EDGE_BACK',
-        initScenario: () => launchApp('safari', false),
-      },
-    ];
-
-    /* 手勢總表資料庫 (Guide Table Data) */
-    const guideData = [
-      { category: 'nav', action: '向上滑動', pos: '螢幕底部橫條 (Home Bar)', desc: '返回主畫面 (Home)', questIdx: 0 },
-      { category: 'nav', action: '向上滑動並停頓', pos: '螢幕底部向上滑至 1/3 處停住', desc: '開啟多工切換器 (App Switcher)', questIdx: 1 },
-      { category: 'nav', action: '左右水平滑動', pos: '螢幕底部橫條 (Home Bar)', desc: '在相鄰 App 之間快速無縫切換', questIdx: 2 },
-      { category: 'home', action: '向下滑動', pos: '螢幕右上角邊緣 (電池/訊號處)', desc: '開啟控制中心 (Control Center)', questIdx: 3 },
-      { category: 'home', action: '向下滑動', pos: '主畫面中央空白處', desc: '啟動 Spotlight 全域智慧搜尋', questIdx: 4 },
-      { category: 'home', action: '向下滑動', pos: '螢幕頂部中央或左側邊緣', desc: '開啟通知中心 (Notification Center)', questIdx: 5 },
-      { category: 'nav', action: '輕點狀態列', pos: '螢幕頂端時間與狀態列區域', desc: '長頁面一秒快速直達頂端', questIdx: 6 },
-      { category: 'nav', action: '從左側向右滑', pos: '螢幕最左側邊緣', desc: '返回上一頁 (Back 導覽)', questIdx: 7 },
-      { category: 'text', action: '長按空白鍵並滑動', pos: '虛擬鍵盤「空白鍵」區域', desc: '啟動虛擬觸控板，極致精確移動游標', questIdx: 0 },
-      { category: 'text', action: '三指捏合 / 張開', pos: '螢幕文字選取區域', desc: '三指捏合為複製 (Copy)，三指張開為貼上', questIdx: 0 },
-      { category: 'text', action: '三指向左滑動', pos: '文字輸入編輯區域', desc: '還原剛才的輸入或刪除動作 (Undo)', questIdx: 0 },
-      { category: 'text', action: '點兩下 / 點三下', pos: '任意文字段落上', desc: '點兩下選取單字，點三下選取整段文字', questIdx: 0 },
-    ];
-
-    let audioCtx = null;
-    function playBeep(type = 'pop') {
-      if (!state.soundEnabled) return;
-      try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        const now = audioCtx.currentTime;
-        if (type === 'pop') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(440, now);
-          osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
-          gain.gain.setValueAtTime(0.15, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-          osc.start(now);
-          osc.stop(now + 0.08);
-        } else if (type === 'success') {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(523.25, now); // C5
-          osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
-          osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
-          gain.gain.setValueAtTime(0.18, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-          osc.start(now);
-          osc.stop(now + 0.35);
-        } else if (type === 'whoosh') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(260, now);
-          osc.frequency.exponentialRampToValueAtTime(140, now + 0.12);
-          gain.gain.setValueAtTime(0.1, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-          osc.start(now);
-          osc.stop(now + 0.12);
-        }
-      } catch (err) {
-        // 音訊無法自動播放時靜默容錯
-      }
-    }
-
-    function toggleSound() {
-      state.soundEnabled = !state.soundEnabled;
-      document.getElementById('soundIcon').innerText = state.soundEnabled ? '🔊' : '🔇';
-      showFeedbackToast(state.soundEnabled ? '音效已開啟' : '音效已靜音');
-    }
-
-    let toastTimeout = null;
-    function showFeedbackToast(msg, isSuccess = false, icon = '✨') {
-      const toast = document.getElementById('gestureToast');
-      const toastMsg = document.getElementById('toastMsg');
-      const toastIcon = document.getElementById('toastIcon');
-
-      toastMsg.innerText = msg;
-      toastIcon.innerText = icon;
-
-      if (isSuccess) {
-        toast.className = 'absolute top-16 left-1/2 -translate-x-1/2 px-4 py-2 bg-emerald-950/90 border border-emerald-400 text-emerald-200 text-xs font-bold rounded-2xl shadow-2xl backdrop-blur-md transition-all duration-300 z-50 flex items-center gap-2 scale-105';
-      } else {
-        toast.className = 'absolute top-16 left-1/2 -translate-x-1/2 px-4 py-2 bg-slate-900/90 border border-blue-500/50 text-blue-300 text-xs font-semibold rounded-2xl shadow-xl backdrop-blur-md transition-all duration-300 z-50 flex items-center gap-2';
-      }
-
-      toast.style.opacity = '1';
-      toast.style.transform = 'translate(-50%, 0)';
-
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translate(-50%, -10px)';
-      }, 2200);
-    }
-
-    function switchMainTab(tab) {
-      state.currentTab = tab;
-      
-      const btnPractice = document.getElementById('btnTabPractice');
-      const btnSandbox = document.getElementById('btnTabSandbox');
-      const btnGuide = document.getElementById('btnTabGuide');
-
-      const panelPractice = document.getElementById('panelPractice');
-      const panelSandbox = document.getElementById('panelSandbox');
-      const panelGuide = document.getElementById('panelGuide');
-
-      // 重設按鈕樣式
-      [btnPractice, btnSandbox, btnGuide].forEach(btn => {
-        btn.className = 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition-all';
-      });
-
-      panelPractice.classList.add('hidden');
-      panelSandbox.classList.add('hidden');
-      panelGuide.classList.add('hidden');
-
-      if (tab === 'practice') {
-        btnPractice.className = 'px-3 py-1.5 rounded-lg bg-blue-600 text-white transition-all shadow-sm';
-        panelPractice.classList.remove('hidden');
-        loadQuest(state.currentQuestIndex);
-      } else if (tab === 'sandbox') {
-        btnSandbox.className = 'px-3 py-1.5 rounded-lg bg-blue-600 text-white transition-all shadow-sm';
-        panelSandbox.classList.remove('hidden');
-        showFeedbackToast('已進入自由沙盒模式，請在左側操作');
-      } else if (tab === 'guide') {
-        btnGuide.className = 'px-3 py-1.5 rounded-lg bg-blue-600 text-white transition-all shadow-sm';
-        panelGuide.classList.remove('hidden');
-        renderGuideTable('all');
-      }
-    }
-
-    function launchApp(appName, toast = true) {
-      state.currentApp = appName;
-      state.isAppSwitcherOpen = false;
-      closeSheet('controlCenter');
-      closeSheet('spotlight');
-      closeSheet('notificationCenter');
-
-      const appView = document.getElementById('appView');
-      const homeScreen = document.getElementById('homeScreen');
-      const appTitle = document.getElementById('currentAppTitle');
-      const appBackLabel = document.getElementById('appBackLabel');
-
-      if (appName === 'notes') {
-        appTitle.innerText = '備忘錄 (Notes)';
-        appBackLabel.innerText = '主畫面';
-      } else if (appName === 'safari') {
-        appTitle.innerText = 'Safari 瀏覽器';
-        appBackLabel.innerText = '上一頁';
-      } else if (appName === 'photos') {
-        appTitle.innerText = '相簿 (Photos)';
-        appBackLabel.innerText = '主畫面';
-      } else {
-        appTitle.innerText = '設定 (Settings)';
-        appBackLabel.innerText = '主畫面';
-      }
-
-      // 動畫切換
-      appView.style.transform = 'translateY(0)';
-      appView.style.opacity = '1';
-      homeScreen.style.transform = 'scale(0.94)';
-      homeScreen.style.opacity = '0.4';
-
-      document.getElementById('appSwitcherOverlay').style.opacity = '0';
-      document.getElementById('appSwitcherOverlay').style.pointerEvents = 'none';
-
-      playBeep('pop');
-      if (toast) showFeedbackToast(`已開啟 ${appTitle.innerText}`);
-    }
-
-    function returnToHome(toast = true) {
-      state.currentApp = null;
-      state.isAppSwitcherOpen = false;
-      closeSheet('controlCenter');
-      closeSheet('spotlight');
-      closeSheet('notificationCenter');
-
-      const appView = document.getElementById('appView');
-      const homeScreen = document.getElementById('homeScreen');
-      const switcher = document.getElementById('appSwitcherOverlay');
-
-      appView.style.transform = 'translateY(100%)';
-      appView.style.opacity = '0';
-      switcher.style.opacity = '0';
-      switcher.style.pointerEvents = 'none';
-
-      homeScreen.style.transform = 'scale(1)';
-      homeScreen.style.opacity = '1';
-
-      playBeep('whoosh');
-      if (toast) showFeedbackToast('已返回主畫面', false, '🏠');
-    }
-
-    function openAppSwitcher() {
-      state.isAppSwitcherOpen = true;
-      const switcher = document.getElementById('appSwitcherOverlay');
-      switcher.style.opacity = '1';
-      switcher.style.pointerEvents = 'auto';
-      playBeep('pop');
-      showFeedbackToast('已開啟多工切換器', false, '🗂️');
-    }
-
-    function selectSwitcherApp(appName) {
-      launchApp(appName);
-    }
-
-    function openSheet(sheetName) {
-      closeSheet('controlCenter');
-      closeSheet('spotlight');
-      closeSheet('notificationCenter');
-
-      if (sheetName === 'controlCenter') {
-        state.isControlCenterOpen = true;
-        const el = document.getElementById('controlCenterOverlay');
-        el.style.transform = 'translateY(0)';
-        el.style.opacity = '1';
-        el.style.pointerEvents = 'auto';
-        playBeep('pop');
-        showFeedbackToast('已開啟控制中心', false, '🎛️');
-      } else if (sheetName === 'spotlight') {
-        state.isSpotlightOpen = true;
-        const el = document.getElementById('spotlightOverlay');
-        el.style.transform = 'translateY(0)';
-        el.style.opacity = '1';
-        el.style.pointerEvents = 'auto';
-        playBeep('pop');
-        showFeedbackToast('已啟動 Spotlight 搜尋', false, '🔍');
-      } else if (sheetName === 'notificationCenter') {
-        state.isNotificationCenterOpen = true;
-        const el = document.getElementById('notificationCenterOverlay');
-        el.style.transform = 'translateY(0)';
-        el.style.opacity = '1';
-        el.style.pointerEvents = 'auto';
-        playBeep('pop');
-        showFeedbackToast('已開啟通知中心', false, '🔔');
-      }
-    }
-
-    function closeSheet(sheetName) {
-      const el = document.getElementById(sheetName + 'Overlay');
-      if (el) {
-        el.style.transform = 'translateY(-100%)';
-        el.style.opacity = '0';
-        el.style.pointerEvents = 'none';
-      }
-      if (sheetName === 'controlCenter') state.isControlCenterOpen = false;
-      if (sheetName === 'spotlight') state.isSpotlightOpen = false;
-      if (sheetName === 'notificationCenter') state.isNotificationCenterOpen = false;
-    }
-
-    function handleBackGesture() {
-      if (state.currentApp) {
-        returnToHome();
-      }
-    }
-
-    function handleStatusBarClick() {
-      // 快速返回頁面頂端 (Scroll to Top)
-      const scroll = document.getElementById('appContentScroll');
-      if (scroll && scroll.scrollTop > 0) {
-        scroll.scrollTo({ top: 0, behavior: 'smooth' });
-        playBeep('whoosh');
-        showFeedbackToast('快速返回頂端 (Scroll to Top)', false, '⬆️');
-        verifyGesture('TAP_STATUS_BAR');
-      } else {
-        showFeedbackToast('已在頁面最頂端', false, '🔝');
-        verifyGesture('TAP_STATUS_BAR');
-      }
-    }
-
-    function resetSimulator() {
-      returnToHome(false);
-      showFeedbackToast('模擬器畫面已重置');
-    }
-
-    const phoneScreen = document.getElementById('phoneScreen');
-
-    function getRelativeCoordinates(e) {
-      const rect = phoneScreen.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return {
-        x: clientX - rect.left,
-        y: clientY - rect.top,
-        width: rect.width,
-        height: rect.height,
-      };
-    }
-
-    function onPointerDown(e) {
-      const coords = getRelativeCoordinates(e);
-      state.touchStartPos = coords;
-      state.touchStartTime = Date.now();
-      drawTouchDot(coords.x, coords.y);
-    }
-
-    function onPointerMove(e) {
-      if (!state.touchStartPos) return;
-      const coords = getRelativeCoordinates(e);
-      drawTouchDot(coords.x, coords.y);
-
-      // 空白鍵游標移動即時反饋
-      if (state.isSpaceKeyHeld) {
-        const deltaX = coords.x - state.touchStartPos.x;
-        const textContainer = document.getElementById('editableTextContainer');
-        if (textContainer) {
-          textContainer.style.letterSpacing = Math.abs(deltaX * 0.02) + 'px';
-        }
-      }
-    }
-
-    function onPointerUp(e) {
-      if (!state.touchStartPos) return;
-      const start = state.touchStartPos;
-      const endClientX = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
-      const endClientY = e.changedTouches ? e.changedTouches[0].clientY : e.clientY;
-      const rect = phoneScreen.getBoundingClientRect();
-      const end = {
-        x: endClientX - rect.left,
-        y: endClientY - rect.top,
-      };
-      const duration = Date.now() - state.touchStartTime;
-      const deltaX = end.x - start.x;
-      const deltaY = end.y - start.y;
-      const dist = Math.hypot(deltaX, deltaY);
-
-      clearTouchDots();
-      state.touchStartPos = null;
-
-      // 判定手勢類別
-      classifyGesture(start, end, deltaX, deltaY, duration, dist);
-    }
-
-    function classifyGesture(start, end, deltaX, deltaY, duration, dist) {
-      const screenH = start.height;
-      const screenW = start.width;
-
-      const isBottomStart = start.y >= screenH * 0.82;
-      const isTopStart = start.y <= screenH * 0.16;
-      const isTopRight = isTopStart && start.x >= screenW * 0.65;
-      const isTopLeftOrCenter = isTopStart && start.x < screenW * 0.65;
-      const isLeftEdge = start.x <= screenW * 0.18;
-
-      // 1. 底條向上滑動手勢 (Swipe Up from Bottom)
-      if (isBottomStart && deltaY < -60 && Math.abs(deltaX) < 120) {
-        if (duration > 380) {
-          // 停頓判斷 -> App Switcher
-          openAppSwitcher();
-          verifyGesture('SWIPE_UP_PAUSE');
-        } else {
-          // 快速向上滑過 -> 返回主畫面
-          returnToHome();
-          verifyGesture('SWIPE_UP_HOME');
-        }
-        return;
-      }
-
-      // 2. 底條水平左右滑動 (Home bar horizontal swipe)
-      if (isBottomStart && Math.abs(deltaX) > 45 && Math.abs(deltaY) < 50) {
-        playBeep('whoosh');
-        if (state.currentApp === 'notes') {
-          launchApp('safari');
-        } else {
-          launchApp('notes');
-        }
-        showFeedbackToast('已切換相鄰 App (底條左右滑)', false, '↔️');
-        verifyGesture('SWIPE_HOMEBAR_HORIZONTAL');
-        return;
-      }
-
-      // 3. 右上角往下滑 -> 控制中心
-      if (isTopRight && deltaY > 60) {
-        openSheet('controlCenter');
-        verifyGesture('SWIPE_DOWN_TOP_RIGHT');
-        return;
-      }
-
-      // 4. 頂端中央/左側往下滑 -> 通知中心
-      if (isTopLeftOrCenter && deltaY > 60) {
-        openSheet('notificationCenter');
-        verifyGesture('SWIPE_DOWN_TOP_LEFT');
-        return;
-      }
-
-      // 5. 桌面中央往下滑 -> Spotlight
-      if (!state.currentApp && !state.isControlCenterOpen && !state.isNotificationCenterOpen) {
-        if (start.y > screenH * 0.25 && start.y < screenH * 0.75 && deltaY > 50 && Math.abs(deltaX) < 80) {
-          openSheet('spotlight');
-          verifyGesture('SWIPE_DOWN_CENTER');
-          return;
-        }
-      }
-
-      // 6. 左邊緣向右滑 -> 返回上一頁
-      if (isLeftEdge && deltaX > 60 && Math.abs(deltaY) < 80) {
-        playBeep('whoosh');
-        handleBackGesture();
-        showFeedbackToast('返回上一頁 (邊緣右滑)', false, '👈');
-        verifyGesture('SWIPE_EDGE_BACK');
-        return;
-      }
-
-      // 7. 已開啟面板時，向上滑動關閉
-      if ((state.isControlCenterOpen || state.isNotificationCenterOpen || state.isSpotlightOpen) && deltaY < -40) {
-        closeSheet('controlCenter');
-        closeSheet('notificationCenter');
-        closeSheet('spotlight');
-        playBeep('whoosh');
-        return;
-      }
-    }
-
-    /* 手勢視覺軌跡繪製 */
-    function drawTouchDot(x, y) {
-      const trail = document.getElementById('gestureTrail');
-      const dot = document.createElement('div');
-      dot.className = 'touch-dot w-8 h-8 bg-blue-500/40 border border-white/60';
-      dot.style.left = `${x}px`;
-      dot.style.top = `${y}px`;
-      trail.appendChild(dot);
-
-      setTimeout(() => {
-        dot.style.opacity = '0';
-        setTimeout(() => dot.remove(), 250);
-      }, 180);
-    }
-
-    function clearTouchDots() {
-      const trail = document.getElementById('gestureTrail');
-      trail.innerHTML = '';
-    }
-
-    // 綁定觸控與滑鼠事件監聽
-    phoneScreen.addEventListener('mousedown', onPointerDown);
-    phoneScreen.addEventListener('mousemove', onPointerMove);
-    window.addEventListener('mouseup', onPointerUp);
-
-    phoneScreen.addEventListener('touchstart', onPointerDown, { passive: true });
-    phoneScreen.addEventListener('touchmove', onPointerMove, { passive: true });
-    phoneScreen.addEventListener('touchend', onPointerUp, { passive: true });
-
-    const spaceKeyBtn = document.getElementById('spaceKeyBtn');
-    if (spaceKeyBtn) {
-      const startSpaceHold = (e) => {
-        state.isSpaceKeyHeld = true;
-        spaceKeyBtn.classList.add('bg-blue-600', 'text-white');
-        playBeep('pop');
-        showFeedbackToast('已進入虛擬觸控板！可滑動移動文字游標', false, '🔤');
-      };
-      const endSpaceHold = () => {
-        state.isSpaceKeyHeld = false;
-        spaceKeyBtn.classList.remove('bg-blue-600', 'text-white');
-        const textContainer = document.getElementById('editableTextContainer');
-        if (textContainer) textContainer.style.letterSpacing = 'normal';
-      };
-
-      spaceKeyBtn.addEventListener('mousedown', startSpaceHold);
-      window.addEventListener('mouseup', endSpaceHold);
-      spaceKeyBtn.addEventListener('touchstart', startSpaceHold, { passive: true });
-      window.addEventListener('touchend', endSpaceHold, { passive: true });
-    }
-
-    function verifyGesture(gestureType) {
-      const currentQuest = quests[state.currentQuestIndex];
-      if (state.currentTab !== 'practice') return;
-
-      if (currentQuest && currentQuest.targetGesture === gestureType) {
-        playBeep('success');
-        showFeedbackToast(`🎉 成功完成：${currentQuest.title}！`, true, '✅');
-
-        // 標記該關卡完成
-        currentQuest.completed = true;
-        updateQuestUI();
-
-        // 自動前進到下一關
-        setTimeout(() => {
-          if (state.currentQuestIndex < quests.length - 1) {
-            nextQuest();
-          } else {
-            showFeedbackToast('🏆 恭喜你！已完成所有 iOS 手勢闖關！', true, '🌟');
-          }
-        }, 1200);
-      }
-    }
-
-    function loadQuest(index) {
-      if (index < 0 || index >= quests.length) return;
-      state.currentQuestIndex = index;
-      const quest = quests[index];
-
-      document.getElementById('questBadge').innerText = `關卡 ${index + 1} / ${quests.length}`;
-      document.getElementById('questCategory').innerText = quest.category;
-      document.getElementById('questTitle').innerText = quest.title;
-      document.getElementById('questDesc').innerHTML = quest.description;
-      document.getElementById('questGestureRule').innerText = quest.rule;
-      document.getElementById('questGestureIcon').innerText = quest.icon;
-
-      const percent = Math.round(((index + 1) / quests.length) * 100);
-      document.getElementById('questProgressBar').style.width = `${percent}%`;
-      document.getElementById('questPercentText').innerText = `${percent}%`;
-
-      document.getElementById('btnPrevQuest').disabled = index === 0;
-      document.getElementById('btnNextQuest').innerText = (index === quests.length - 1) ? '重新挑戰 ↺' : '下一關 →';
-
-      // 載入該關卡必備的畫面場景
-      if (typeof quest.initScenario === 'function') {
-        quest.initScenario();
-      }
-
-      renderQuestJumpList();
-    }
-
-    function nextQuest() {
-      if (state.currentQuestIndex < quests.length - 1) {
-        loadQuest(state.currentQuestIndex + 1);
-      } else {
-        loadQuest(0);
-      }
-    }
-
-    function prevQuest() {
-      if (state.currentQuestIndex > 0) {
-        loadQuest(state.currentQuestIndex - 1);
-      }
-    }
-
-    function skipQuest() {
-      showFeedbackToast('已跳過當前關卡');
-      nextQuest();
-    }
-
-    function renderQuestJumpList() {
-      const container = document.getElementById('questListContainer');
-      container.innerHTML = '';
-
-      quests.forEach((q, idx) => {
-        const isCurrent = idx === state.currentQuestIndex;
-        const btn = document.createElement('button');
-        btn.onclick = () => loadQuest(idx);
-        btn.className = `p-2.5 rounded-2xl text-left transition border text-xs flex items-center justify-between ${
-          isCurrent
-            ? 'bg-blue-600/20 border-blue-500 text-white font-semibold ring-1 ring-blue-500/50'
-            : q.completed
-            ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-300'
-            : 'bg-slate-800/60 border-slate-700/60 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
-        }`;
-
-        btn.innerHTML = `
-          <div class="flex items-center gap-2 truncate">
-            <span>${q.icon}</span>
-            <span class="truncate">${idx + 1}. ${q.title}</span>
-          </div>
-          ${q.completed ? '<span class="text-emerald-400 text-xs">✓</span>' : ''}
-        `;
-        container.appendChild(btn);
-      });
-    }
-
-    function playGestureDemonstration() {
-      const quest = quests[state.currentQuestIndex];
-      const trail = document.getElementById('gestureTrail');
-      trail.innerHTML = '';
-
-      showFeedbackToast(`正在示範：${quest.title}`);
-      const rect = phoneScreen.getBoundingClientRect();
-      const w = rect.width;
-      const h = rect.height;
-
-      let startX = w / 2, startY = h * 0.95;
-      let endX = w / 2, endY = h * 0.45;
-
-      if (quest.targetGesture === 'SWIPE_DOWN_TOP_RIGHT') {
-        startX = w * 0.85; startY = h * 0.05;
-        endX = w * 0.85; endY = h * 0.55;
-      } else if (quest.targetGesture === 'SWIPE_DOWN_CENTER') {
-        startX = w * 0.5; startY = h * 0.35;
-        endX = w * 0.5; endY = h * 0.7;
-      } else if (quest.targetGesture === 'SWIPE_HOMEBAR_HORIZONTAL') {
-        startX = w * 0.3; startY = h * 0.95;
-        endX = w * 0.75; endY = h * 0.95;
-      } else if (quest.targetGesture === 'SWIPE_EDGE_BACK') {
-        startX = w * 0.02; startY = h * 0.5;
-        endX = w * 0.5; endY = h * 0.5;
-      } else if (quest.targetGesture === 'TAP_STATUS_BAR') {
-        startX = w * 0.2; startY = 15;
-        endX = w * 0.2; endY = 15;
-      }
-
-      // 產生流暢的虛擬軌跡動畫
-      const steps = 18;
-      for (let i = 0; i <= steps; i++) {
-        setTimeout(() => {
-          const curX = startX + (endX - startX) * (i / steps);
-          const curY = startY + (endY - startY) * (i / steps);
-          drawTouchDot(curX, curY);
-          if (i === steps) playBeep('whoosh');
-        }, i * 35);
-      }
-    }
-
-    function renderGuideTable(filterCategory = 'all') {
-      const tbody = document.getElementById('guideTableBody');
-      tbody.innerHTML = '';
-
-      const filtered = filterCategory === 'all' 
-        ? guideData 
-        : guideData.filter(item => item.category === filterCategory);
-
-      filtered.forEach((row) => {
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-800/40 transition';
-        tr.innerHTML = `
-          <td class="py-3 px-3 font-semibold text-white whitespace-nowrap">${row.action}</td>
-          <td class="py-3 px-3 text-slate-400">${row.pos}</td>
-          <td class="py-3 px-3 text-slate-200">${row.desc}</td>
-          <td class="py-3 px-3 text-center">
-            <button onclick="startPracticeFromGuide(${row.questIdx})" class="px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white border border-blue-500/40 text-[11px] font-medium transition">
-              在此練習
+            <button onclick="switchMainTab('rooms')" data-tab="rooms" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+                <i data-lucide="bed-double" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[11px] font-bold">分房表</span>
             </button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
+            <button onclick="switchMainTab('notice')" data-tab="notice" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+                <i data-lucide="clipboard-check" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[11px] font-bold">行前須知</span>
+            </button>
+        </div>
+    </nav>
 
-    function filterGuideTable(cat) {
-      document.querySelectorAll('.guide-filter-btn').forEach(btn => {
-        btn.className = 'guide-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs';
-      });
-      event.target.className = 'guide-filter-btn px-2.5 py-1 rounded-lg bg-blue-600 text-white font-medium text-xs';
-      renderGuideTable(cat);
-    }
+    <!-- ==================== 景點/美食/住宿 詳細介紹彈窗 (Modal) ==================== -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-stone-900/60 backdrop-blur-xs p-0 sm:p-4" onclick="closeDetailModal(event)">
+        <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-modal max-h-[88vh] flex flex-col" onclick="event.stopPropagation()">
+            <!-- 彈窗頂部色條與標題 -->
+            <div id="modal-header" class="px-6 py-5 text-white relative shrink-0">
+                <button onclick="closeDetailModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/20 hover:bg-black/30 flex items-center justify-center text-white transition" aria-label="關閉">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+                <span id="modal-badge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/25 mb-2"></span>
+                <h3 id="modal-title" class="text-xl md:text-2xl font-black pr-8"></h3>
+                <p id="modal-location" class="text-xs md:text-sm text-white/90 mt-1 flex items-center gap-1"></p>
+            </div>
 
-    function startPracticeFromGuide(questIdx) {
-      switchMainTab('practice');
-      loadQuest(questIdx);
-      showFeedbackToast('已切換至該手勢進行練習');
-    }
+            <!-- 彈窗內容區 -->
+            <div class="p-6 overflow-y-auto space-y-4">
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-1.5">特色介紹</h4>
+                    <p id="modal-desc" class="text-sm md:text-base text-stone-700 leading-relaxed"></p>
+                </div>
 
-    function updateClock() {
-      const now = new Date();
-      let hours = now.getHours();
-      let mins = now.getMinutes();
-      hours = hours < 10 ? '0' + hours : hours;
-      mins = mins < 10 ? '0' + mins : mins;
-      const clockEl = document.getElementById('clockText');
-      if (clockEl) clockEl.innerText = `${hours}:${mins}`;
-    }
+                <!-- 必體驗亮點區塊 -->
+                <div class="bg-brand-cream/75 border border-brand-orange/25 rounded-2xl p-4">
+                    <h4 class="text-sm font-black text-brand-tangerine flex items-center gap-1.5 mb-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i> 一定要體驗的亮點
+                    </h4>
+                    <p id="modal-mustdo" class="text-sm text-stone-800 leading-relaxed font-medium"></p>
+                </div>
 
-    // 初始化啟動
-    window.addEventListener('DOMContentLoaded', () => {
-      updateClock();
-      setInterval(updateClock, 30000);
-      loadQuest(0);
-      renderGuideTable('all');
-    });
-  </script>
+                <!-- 備註(若有) -->
+                <div id="modal-note-box" class="hidden bg-stone-100 rounded-xl p-3 text-xs text-stone-600 flex items-start gap-2">
+                    <i data-lucide="info" class="w-4 h-4 text-brand-olive shrink-0 mt-0.5"></i>
+                    <span id="modal-note"></span>
+                </div>
+            </div>
+
+            <!-- 彈窗底部按鈕 -->
+            <div class="px-6 py-4 bg-stone-50 border-t border-stone-100 flex items-center gap-3 shrink-0">
+                <a id="modal-map-link" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 bg-brand-olive hover:bg-brand-oliveDark text-white font-bold text-sm py-3 rounded-xl transition active:scale-95 shadow-sm">
+                    <i data-lucide="map-pin" class="w-4 h-4"></i> 開啟 Google 地圖
+                </a>
+                <button onclick="closeDetailModal()" class="px-5 py-3 bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold text-sm rounded-xl transition">
+                    關閉
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 完整資料與互動邏輯 (JavaScript) ==================== -->
+    <script>
+        // 1. 地點、美食、住宿詳細資料庫 (完全依據手冊內容建置)
+        const PLACES_DATA = {
+            // --- 景點 (spot) ---
+            yawen: {
+                id: 'yawen', type: 'spot', day: 'Day 1',
+                name: '雅聞香草植物工廠', location: '桃園市楊梅區',
+                desc: '位於桃園楊梅，是一座結合歐式庭園景觀與香草培育的觀光工廠。園區內種植了大量玫瑰、薰衣草與各類香草，充滿浪漫的異國氛圍。',
+                mustDo: '一定要在夢幻的玫瑰花廊與歐式噴水池畔拍照留念，走進植物工廠參觀高科技無塵室水耕蔬菜栽培，最後別忘了品嚐一支濃郁香甜的玫瑰霜淇淋，並挑選天然草本洗沐保養品作為伴手禮。',
+                mapQuery: '雅聞魅力博覽館'
+            },
+            huichao: {
+                id: 'huichao', type: 'spot', day: 'Day 1',
+                name: '回巢 Homing 農場', location: '宜蘭縣礁溪鄉',
+                desc: '位於宜蘭礁溪，以美國西部荒野牧場為主題打造，木造穀倉與仙人掌造景讓人彷彿一秒置身德州。這裡最大的特色是可以與溫馴可愛的動物近距離互動。',
+                mustDo: '拿著牧草餵食呆萌的笑笑羊、水豚君與象龜，還能抱起毛茸茸的天竺鼠拍照，非常適合放鬆療癒。',
+                mapQuery: '回巢 Homing 礁溪'
+            },
+            jiaoxi: {
+                id: 'jiaoxi', type: 'spot', day: 'Day 1',
+                name: '礁溪市區・溫泉公園', location: '宜蘭縣礁溪鄉',
+                desc: '以罕見的平地碳酸氫鈉泉（美人湯）聞名全台，整個市區瀰漫著悠閒的溫泉鄉氣息。',
+                mustDo: '一定要去湯圍溝溫泉公園或礁溪溫泉公園體驗免費的戶外泡腳池，感受暖流舒緩雙腳的疲憊；夜晚則推薦漫步在熱鬧的街頭，買一份三星蔥油餅、花生捲冰淇淋等宜蘭在地小吃，享受溫泉小鎮的夜生活。',
+                mapQuery: '湯圍溝溫泉公園'
+            },
+            taipingshan: {
+                id: 'taipingshan', type: 'spot', day: 'Day 2',
+                name: '太平山國家森林遊樂區', location: '宜蘭縣大同鄉',
+                desc: '海拔約兩千公尺，終年雲霧繚繞，擁有壯麗的原始紅檜與扁柏森林。',
+                mustDo: '最不可錯過搭乘懷舊的黃色「蹦蹦車」穿梭在山林間，感受昔日林業鐵道的風情；若體力允許，極力推薦走一趟被譽為全球最美小徑之一的「見晴懷古步道」，欣賞青苔覆蓋的廢棄鐵軌與如夢似幻的雲海景致。',
+                note: '蹦蹦車每日上午 07:00 於太平山站開始售票，僅提供現場售票。山區氣溫低且易有霧氣，請務必做好保暖並穿防滑鞋。',
+                mapQuery: '太平山國家森林遊樂區'
+            },
+            luodong_forest: {
+                id: 'luodong_forest', type: 'spot', day: 'Day 3',
+                name: '羅東林業文化園區', location: '宜蘭縣羅東鎮',
+                desc: '前身為日治時期台灣三大林場之一的太平山林場貯木場，完整保留了濃厚的林業歷史底蘊，園區內綠樹成蔭。',
+                mustDo: '沿著環池木棧道散步，欣賞昔日用來浸泡原木的貯木池水景與水鳥生態，並在日式木造員工宿舍群與復古蒸汽火車頭前感受歲月靜好的氛圍。',
+                mapQuery: '羅東林業文化園區'
+            },
+            daka_guangfu: {
+                id: 'daka_guangfu', type: 'spot', day: 'Day 3',
+                name: '台泥 DAKA 園區・花蓮光復糖廠', location: '花蓮縣秀林鄉 / 光復鄉',
+                desc: '台泥 DAKA 園區是將水泥廠轉型為生態與循環經濟的永續基地；花蓮光復糖廠則承載了昔日製糖年代的珍貴記憶。',
+                mustDo: '在 DAKA 園區整點欣賞結合雨水循環的「和平花」太陽能裝置藝術與水舞秀，逛逛太魯閣族市集；在光復糖廠則一定要坐在日式木造宿舍旁的魚池邊，點一球濃郁的月明冰（紅豆牛奶加生蛋黃）或榴槤冰淇淋！',
+                note: '此為 Day 3 彈性停留景點，將視當日交通路況安排停留時間。',
+                mapQuery: '台泥DAKA園區'
+            },
+            yuli_shrine: {
+                id: 'yuli_shrine', type: 'spot', day: 'Day 4',
+                name: '玉里神社遺址', location: '花蓮縣玉里鎮',
+                desc: '隱身在花蓮玉里鎮民宅巷弄山坡上的縣定古蹟，保留了日治時期神社的原始風貌。',
+                mustDo: '沿著石階緩步而上，穿過兩座古樸的石造鳥居與成排的石燈籠，在綠意盎然的樹林間感受靜謐肅穆的歷史氛圍，登上最高處還能俯瞰玉里鎮的純樸市景。',
+                note: 'Day 4 早上 08:00-08:45 為自由參加行程，建議穿著好走運動鞋。',
+                mapQuery: '玉里神社遺址'
+            },
+            dulan_park: {
+                id: 'dulan_park', type: 'spot', day: 'Day 4',
+                name: '熊都蘭文創園區 / 新東糖廠', location: '台東縣東河鄉都蘭',
+                desc: '由廢棄的紅糖製造廠轉型而成，如今已成為東海岸最具代表性的藝術聚落與原住民文化基地，園區內擁有 3D 立體彩繪牆、寬闊綠地草坪與粗獷的工業遺址美學。',
+                mustDo: '逛逛由老倉庫改建的藝術家工作室與特色小店，欣賞漂流木雕塑與手作工藝，並在 3D 彩繪牆與大草坪拍照打卡，感受最道地的台東慢活靈魂。',
+                note: '此為 Day 4 彈性停留景點。',
+                mapQuery: '新東糖廠文化園區'
+            },
+            fuxing_temple: {
+                id: 'fuxing_temple', type: 'spot', day: 'Day 4',
+                name: '太麻里福興宮（招財貓土地公廟）', location: '台東縣太麻里鄉',
+                desc: '位於台東太麻里，是當地居民重要的信仰中心，主祀福德正神，廟宇建築莊嚴宏偉且緊鄰太平洋海岸，以超人氣的巨型招財貓造景聞名。',
+                mustDo: '除了參拜祈求旅途平安順遂，最特別的體驗是求取招財開運的「土地公發財金」，與招財貓拍照打卡，並欣賞湛藍的太平洋海景。',
+                mapQuery: '太麻里福興宮'
+            },
+            dawu_station: {
+                id: 'dawu_station', type: 'spot', day: 'Day 4',
+                name: '大武之心南迴驛站', location: '台東縣大武鄉',
+                desc: '座落於台東大武鄉海濱，是南迴公路上規模最大、最醒目的新地標，流線型的白色建築宛如一艘停泊在海岸邊的巨輪。',
+                mustDo: '登上二樓的觀景平台，將無邊無際的太平洋海景與南迴山脈盡收眼底，同時在館內特色選物店品嚐一杯台東在地紅烏龍茶，購買小農伴手禮為旅程補充能量。',
+                mapQuery: '大武之心南迴驛站'
+            },
+
+            // --- 餐食 (food) ---
+            dayangmei: {
+                id: 'dayangmei', type: 'food', day: 'Day 1 午餐',
+                name: '大楊梅鵝莊（龍潭店）', location: '桃園市龍潭區',
+                desc: '桃園楊梅極具代表性的客家美食老店，以精湛的烹調技藝將傳統客家菜餚與鵝肉料理完美結合。',
+                mustDo: '一定要品嚐招牌「土鵝肉切盤」，鵝肉鮮嫩多汁、皮 Q 不油膩，搭配店家特製客家桔醬或辣椒醬油更添風味；客家米苔目、客家小炒、薑絲大腸與悶筍更是展現客家鹹香底蘊的必吃菜色。',
+                mapQuery: '大楊梅鵝莊 龍潭店'
+            },
+            chushixuan: {
+                id: 'chushixuan', type: 'food', day: 'Day 1 晚餐',
+                name: '初食軒（礁溪櫻桃鴨全鴨宴）', location: '宜蘭縣礁溪鄉（福朋喜來登）',
+                desc: '位於宜蘭礁溪福朋喜來登酒店內的精緻中餐廳，結合宜蘭在地農特產與頂級粵菜手藝。',
+                mustDo: '最負盛名的「廣式一品鴨五吃」！主廚嚴選宜蘭櫻桃鴨烤至外皮酥脆油亮，無論是經典的片皮鴨捲餅、創意十足的「櫻桃鴨握壽司」，還是濃郁溫潤的鴨架湯，每一口都能感受鴨油在口中化開的極致享受。',
+                mapQuery: '初食軒 礁溪福朋喜來登'
+            },
+            taiping_food: {
+                id: 'taiping_food', type: 'food', day: 'Day 2 午餐',
+                name: '太平山莊餐廳', location: '宜蘭縣大同鄉（太平山內）',
+                desc: '位於太平山國家森林遊樂區內，提供在高山低溫中暖心又暖胃的中式團體合菜料理，食材多採用宜蘭山區栽種的高冷時蔬。',
+                mustDo: '在雲霧繚繞的山林景觀陪伴下，大口享用清甜爽脆的高山高麗菜、香氣撲鼻的三星蔥料理以及熱騰騰的養生湯品，為健行後的身體補充滿滿元氣。',
+                mapQuery: '太平山莊餐廳'
+            },
+            tiezhilu: {
+                id: 'tiezhilu', type: 'food', day: 'Day 2 晚餐',
+                name: '鐵支路到府外燴（上河圖歡樂聚會）', location: '宜蘭縣冬山鄉（上河圖渡假會館）',
+                desc: '充滿台灣傳統辦桌人情味的在地外燴團隊，主打澎湃豪邁的古早味台菜手路菜，直接在會館內享用最熱鬧的團體聚餐時光！',
+                mustDo: '感受溫馨熱鬧的辦桌氛圍，必嚐料多實在、湯頭鮮甜的傳統海鮮羹、外酥內嫩的炸物拼盤以及火候十足的封肉或米糕，道道展現總鋪師的深厚功力。',
+                mapQuery: '冬山 上河圖渡假會館'
+            },
+            fenniaolin: {
+                id: 'fenniaolin', type: 'food', day: 'Day 3 午餐',
+                name: '粉鳥林的一把小雨傘', location: '宜蘭縣南澳鄉東澳',
+                desc: '位於宜蘭東澳粉鳥林漁港附近的特色海產餐廳，直接引進當日現撈的定置漁網漁獲，融合原住民與漁港海鮮風味，新鮮度無可挑剔。',
+                mustDo: '享受最過癮的漁港海鮮大餐，必點剛上岸的清蒸現流鮮魚、鮮甜彈牙的鹽烤大蝦與海瓜子，在海風吹拂下大啖最純粹的大海滋味。',
+                mapQuery: '粉鳥林的一把小雨傘'
+            },
+            haiyuan: {
+                id: 'haiyuan', type: 'food', day: 'Day 3 晚餐',
+                name: '海圓餐廳', location: '花蓮縣玉里鎮',
+                desc: '花蓮玉里在地深受好評的合菜餐廳，讓大家在結束充實的蘇花與花東縱谷車程後，輕鬆享用豐盛美味的晚餐。',
+                mustDo: '品嚐花蓮在地風味合菜，餐後可順道於玉里街道散步漫遊，感受純樸小鎮的悠閒夜晚。',
+                mapQuery: '花蓮玉里 海圓餐廳'
+            },
+            dulan_chicken: {
+                id: 'dulan_chicken', type: 'food', day: 'Day 4 午餐',
+                name: '都蘭桶子雞', location: '台東縣東河鄉都蘭',
+                desc: '位於台東都蘭台 11 線旁的人氣美食，以傳統木炭與鐵桶慢火悶烤出金黃誘人的柴燒桶子雞聞名。',
+                mustDo: '戴上手套親自將剛出爐、熱氣騰騰的桶子雞「手撕拆解」，看著飽滿雞汁流出，將鮮嫩雞肉沾上精華雞油與胡椒鹽，搭配台東在地野菜，讓人吮指回味！',
+                mapQuery: '都蘭桶子雞'
+            },
+            fangxin: {
+                id: 'fangxin', type: 'food', day: 'Day 4 晚餐',
+                name: '枋新饗樂餐廳', location: '屏東縣枋寮鄉',
+                desc: '位於屏東枋寮一帶，是南來北往旅人休憩用餐的優質中式餐廳，擅長運用屏東在地農漁特產入菜。',
+                mustDo: '品嚐枋寮在地石斑魚風味合菜，以及結合海陸鮮味的屏東特色料理，在寬敞舒適的用餐環境中，為四天三夜的精彩旅程畫下滿足句點。',
+                mapQuery: '枋新饗樂餐廳'
+            },
+
+            // --- 住宿 (hotel) ---
+            pin_hotel: {
+                id: 'pin_hotel', type: 'hotel', day: 'Day 1 夜宿 (12/17)',
+                name: '品文旅飯店（礁溪）', location: '宜蘭縣礁溪鄉',
+                desc: '雲朗觀光集團旗下的首家文旅品牌，主打環保、設計感與科技化的自助入住體驗，全館客房皆設有獨立的景觀溫泉湯池。',
+                mustDo: '一定要在房內盡情享受碳酸氫鈉美人湯的滋潤，並到一樓「溫泉 SPA 水療設施」體驗戶外溫泉泳池（請記得攜帶泳衣泳帽），午後也別忘了品嚐飯店貼心準備的免費迎賓點心與豆花！',
+                mapQuery: '品文旅 礁溪'
+            },
+            shanghetu: {
+                id: 'shanghetu', type: 'hotel', day: 'Day 2 夜宿 (12/18)',
+                name: '上河圖渡假會館', location: '宜蘭縣冬山鄉（註：行程安排冬山館）',
+                desc: '充滿藝術氣息與人文底蘊的精品渡假旅宿，空間融入古典書畫與現代簡約美學，寬敞舒適且極具渡假氛圍。',
+                mustDo: '在寬敞明亮、採光極佳的客房中徹底放鬆身心，晚上在會館內享用熱鬧的到府外燴聚會，早晨醒來品嚐精緻活力早餐，感受親切如家的款待溫度。',
+                mapQuery: '冬山 上河圖渡假會館'
+            },
+            keting: {
+                id: 'keting', type: 'hotel', day: 'Day 3 夜宿 (12/19)',
+                name: '客亭商旅', location: '花蓮縣玉里鎮',
+                desc: '地理位置便利、設計走簡約溫馨路線的優質商旅，房間乾淨舒適，讓夥伴們在長途旅程中獲得充分休息。',
+                mustDo: '利用優越的市區位置，傍晚晚餐後漫步探索玉里在地街道與特色宵夜小吃，享受毫無壓力的輕鬆夜晚。',
+                mapQuery: '客亭商旅 玉里'
+            }
+        };
+
+        // 2. 四天完整行程時間軸資料
+        const ITINERARY_DATA = [
+            {
+                day: 1, date: '12/17 (四)', title: '出發北上・香氛農場與礁溪美人湯',
+                route: '屏東 ➔ 桃園楊梅/龍潭 ➔ 宜蘭礁溪',
+                items: [
+                    { time: '06:30 - 07:00', title: '屏東長耘花園集合出發', desc: '屏東市瑞光路三段，07:00 準時發車（逾時不候）', category: 'transport' },
+                    { time: '10:20 - 10:50', title: '雅聞香草植物工廠', desc: '浪漫玫瑰花廊與香氛體驗', category: 'spot', placeId: 'yawen' },
+                    { time: '12:00 - 13:15', title: '【午餐】大楊梅鵝莊（龍潭店）', desc: '享用招牌土鵝肉、米苔目與道地客家合菜', category: 'food', placeId: 'dayangmei' },
+                    { time: '14:30 - 16:00', title: '回巢農場', desc: '美式荒野牧場，近距離餵食水豚、笑笑羊', category: 'spot', placeId: 'huichao' },
+                    { time: '16:30', title: '夜宿：品文旅飯店 Check-in', desc: '分配房間、休息一下、享受房內溫泉或 SPA 設施', category: 'hotel', placeId: 'pin_hotel' },
+                    { time: '18:30 - 20:00', title: '【晚餐】初食軒', desc: '礁溪櫻桃鴨全鴨宴（廣式一品鴨五吃）', category: 'food', placeId: 'chushixuan' },
+                    { time: '20:00 ~', title: '自由活動：礁溪市區漫遊', desc: '礁溪市區散步採買、溫泉公園體驗免費泡腳趣', category: 'spot', placeId: 'jiaoxi' }
+                ]
+            },
+            {
+                day: 2, date: '12/18 (五)', title: '雲霧森呼吸・太平山蹦蹦車與歡樂外燴',
+                route: '礁溪 ➔ 太平山森林遊樂區 ➔ 冬山',
+                items: [
+                    { time: '07:00 - 08:00', title: '飯店早餐', desc: '品文旅享用營養早餐，準備出發上山', category: 'food' },
+                    { time: '08:00 ~', title: '離開品文旅出發', desc: '前往海拔兩千公尺的太平山（記得帶外套！）', category: 'transport' },
+                    { time: '10:30 - 12:30', title: '太平山國家森林遊樂區', desc: '漫步全球最美小徑「見晴懷古步道」或搭乘蹦蹦車', category: 'spot', placeId: 'taipingshan' },
+                    { time: '12:30 - 13:40', title: '【午餐】太平山莊餐廳', desc: '高山山林團體合菜，品嚐清甜高冷時蔬', category: 'food', placeId: 'taiping_food' },
+                    { time: '13:40 - 15:30', title: '蹦蹦車體驗 / 檜木林散步', desc: '註：蹦蹦車每日 07:00 於太平山站開始現場售票', category: 'spot', placeId: 'taipingshan' },
+                    { time: '17:30', title: '夜宿：上河圖渡假會館', desc: '冬山精品渡假會館 Check-in 休憩', category: 'hotel', placeId: 'shanghetu' },
+                    { time: '18:30 - 21:00', title: '【晚餐】冬山・上河圖渡假會館外燴', desc: '享用鐵支路到府外燴，溫馨歡樂聚會時光', category: 'food', placeId: 'tiezhilu' }
+                ]
+            },
+            {
+                day: 3, date: '12/19 (六)', title: '林業歷史・東澳海味與花東縱谷',
+                route: '冬山 ➔ 羅東 ➔ 東澳 ➔ 花蓮和平/光復 ➔ 玉里',
+                items: [
+                    { time: '07:30 - 08:30', title: '民宿早餐', desc: '上河圖渡假會館享用精緻活力早餐', category: 'food' },
+                    { time: '08:30 ~', title: '離開上河圖渡假會館', desc: '整理行李出發，前往羅東市區', category: 'transport' },
+                    { time: '09:00 - 10:40', title: '羅東林業文化園區', desc: '漫步貯木池環池木棧道、欣賞日式宿舍群與蒸汽火車', category: 'spot', placeId: 'luodong_forest' },
+                    { time: '10:53 - 11:00', title: '羅東火車站', desc: '停靠接駁點', category: 'transport' },
+                    { time: '12:00 - 13:30', title: '【午餐】粉鳥林的一把小雨傘', desc: '享用在地原住民與現撈海鮮特色風味午餐', category: 'food', placeId: 'fenniaolin' },
+                    { time: '14:20 - 17:20', title: '（彈性停留）台泥 DAKA 園區、花蓮光復糖廠', desc: '欣賞和平花水舞秀、品嚐光復糖廠經典月明冰', category: 'spot', placeId: 'daka_guangfu' },
+                    { time: '18:30', title: '夜宿：客亭商旅 Check-in', desc: '玉里市區便利商旅入住', category: 'hotel', placeId: 'keting' },
+                    { time: '18:30 - 20:00', title: '【晚餐】海圓餐廳', desc: '享用在地美味合菜；餐後玉里街道自由散步漫遊', category: 'food', placeId: 'haiyuan' }
+                ]
+            },
+            {
+                day: 4, date: '12/20 (日)', title: '太平洋蔚藍海線・桶子雞與平安賦歸',
+                route: '玉里 ➔ 台11線都蘭 ➔ 太麻里 ➔ 大武 ➔ 枋寮 ➔ 屏東',
+                items: [
+                    { time: '07:00 - 08:00', title: '飯店早餐', desc: '客亭商旅享用早餐', category: 'food' },
+                    { time: '08:00 - 08:45', title: '玉里神社遺址（自由參加）', desc: '探訪古樸石造鳥居與石燈籠遺跡，漫步拍照', category: 'spot', placeId: 'yuli_shrine' },
+                    { time: '09:30 ~', title: '離開客亭商旅，車行台 11 線', desc: '沿途欣賞無敵太平洋海岸絕美風光', category: 'transport' },
+                    { time: '11:00 - 11:30', title: '（彈性停留）熊都蘭文創園區', desc: '3D 立體彩繪牆、寬闊綠地草坪與文創市集', category: 'spot', placeId: 'dulan_park' },
+                    { time: '11:30 - 12:50', title: '【午餐】都蘭桶子雞', desc: '享用招牌柴燒手撕桶子雞、在地野菜與特色合菜', category: 'food', placeId: 'dulan_chicken' },
+                    { time: '14:00 - 14:30', title: '太麻里福興宮（招財貓土地公廟）', desc: '參拜祈福、求發財金、與巨型招財貓拍照打卡', category: 'spot', placeId: 'fuxing_temple' },
+                    { time: '15:10 - 15:40', title: '大武之心南迴驛站', desc: '二樓觀景台眺望太平洋、品嚐台東紅烏龍與採買伴手禮', category: 'spot', placeId: 'dawu_station' },
+                    { time: '17:00 - 18:30', title: '【晚餐】枋新饗樂餐廳', desc: '享用枋寮在地石斑魚風味合菜慶功宴', category: 'food', placeId: 'fangxin' },
+                    { time: '19:30', title: '平安返抵屏東市長耘花園', desc: '帶著滿滿的歡笑與回憶平安回家！（視路況調整）', category: 'transport' }
+                ]
+            }
+        ];
+
+        // 3. 旅客住宿分配表資料 (完整收錄 16 組名單)
+        const ROOM_DATA = [
+            { no: 1, names: '賴冠佑、余佩樺', d1: '2人房1大床', d2: '景觀雙人房', d3: '2人房1大床' },
+            { no: 2, names: '陳一葳、林泳辰', d1: '2人房1大床', d2: '景觀三人房', d3: '2人房1大床' },
+            { no: 3, names: '林勝忠、蔡美卉', d1: '2人房1大床', d2: '景觀三人房', d3: '2人房1大床' },
+            { no: 4, names: '吳嘉茵、劉書瑋', d1: '2人房1大床', d2: '景觀三人房', d3: '2人房1大床' },
+            { no: 5, names: '胡竣翔、陳映蓉', d1: '2人房1大床', d2: '景觀四人房', d3: '2人房1大床' },
+            { no: 6, names: '李安梓、會丁格', d1: '2人房1大床', d2: '景觀四人房', d3: '2人房1大床' },
+            { no: 7, names: '潘振瑞、阮氏深', d1: '2人房1大床', d2: '景觀五人房', d3: '2人房1大床' },
+            { no: 8, names: '潘霖萍、孫玉齡', d1: '2人房1大床', d2: '景觀五人房', d3: '2人房1大床' },
+            { no: 9, names: '林育朱', d1: '2人房1大床', d2: '景觀雙人房', d3: '2人房1大床' },
+            { no: 10, names: '張懷中', d1: '2人房1大床', d2: '景觀雙人房', d3: '2人房1大床' },
+            { no: 11, names: '葉家偉、陳明倫', d1: '2人房2小床', d2: '景觀四人房', d3: '4人房' },
+            { no: 12, names: '沈子平、陳建中', d1: '2人房2小床', d2: '景觀四人房', d3: '2人房2小床' },
+            { no: 13, names: '羅際輝、高章瑋', d1: '2人房2小床', d2: '景觀四人房', d3: '2人房2小床' },
+            { no: 14, names: '郭國揚、邱桂英、郭侑霖', d1: '3人房', d2: '景觀五人房', d3: '3人房' },
+            { no: 15, names: '李宜峰、王巧珠、李姿穎', d1: '3人房', d2: '景觀豪華行政房', d3: '3人房' },
+            { no: 16, names: '黃信仁、黃靖云、黃薪紘（另含司、領房）', d1: '3人房', d2: '景觀豪華行政房', d3: '3人房' }
+        ];
+
+        // 4. 互動打包清單項目
+        const PACKING_ITEMS = [
+            { id: 'p1', text: '身分證、健保卡（太平山入園及醫療備用）' },
+            { id: 'p2', text: '防風防水厚外套、毛衣/刷毛中層（高山溫差大）' },
+            { id: 'p3', text: '毛帽、圍巾、手套、保暖厚襪' },
+            { id: 'p4', text: '防滑好走的運動鞋或健走鞋（見晴步道/林場必備）' },
+            { id: 'p5', text: '泳衣、泳帽（品文旅溫泉 SPA 水療設施使用）' },
+            { id: 'p6', text: '雨傘或輕便雨衣（宜蘭冬季多雨備用）' },
+            { id: 'p7', text: '個人隨身藥品（暈車藥、感冒藥、防蚊液、防曬乳）' },
+            { id: 'p8', text: '多套換洗衣物、個人盥洗用品、大毛巾' },
+            { id: 'p9', text: '手機充電器、行動電源、相機' },
+            { id: 'p10', text: '環保水壺、現金與個人貴重物品' }
+        ];
+
+        // 5. 防暈車 17 招資料
+        const MOTION_TIPS = [
+            '轉移注意力，不要一直覺得會暈車',
+            '避免臭味（引擎汽油味、煙味、魚腥味）',
+            '禁止吸菸，並遠離香菸味',
+            '避免飲食過量',
+            '保持空氣清新',
+            '避免飲酒過度',
+            '出發前保持睡眠充足',
+            '乘車時盡量固定頭部',
+            '容易暈車者可盡量坐在前座',
+            '勿在顛簸的車上或船上閱讀',
+            '到通風的地方透氣',
+            '注視遠方固定物體，有助平衡感覺系統',
+            '必要時提前服用暈車藥',
+            '可食用薑粉膠囊舒緩',
+            '吃點橄欖或檸檬片',
+            '吃蘇打餅乾幫助吸收胃液',
+            '喝些可樂或其他碳酸飲料'
+        ];
+
+        // 狀態管理
+        let currentMainTab = 'itinerary';
+        let currentDay = 1;
+        let currentGuideFilter = 'all';
+
+        // ==================== 初始化 ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            switchMainTab('itinerary');
+            renderDaySelector();
+            renderItinerary(1);
+            renderGuideGrid();
+            renderRoomTable();
+            renderPackingChecklist();
+            renderMotionTips();
+            lucide.createIcons();
+        });
+
+        // ==================== 主分頁切換 ====================
+        function switchMainTab(tabName) {
+            currentMainTab = tabName;
+            // 隱藏所有分頁，顯示目標分頁
+            document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabName}`);
+            if (target) target.classList.remove('hidden');
+
+            // 更新桌面導覽列樣式
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = 'nav-btn px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-brand-olive text-white shadow-sm';
+                } else {
+                    btn.className = 'nav-btn px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition text-stone-600 hover:bg-brand-cream hover:text-brand-oliveDark';
+                }
+            });
+
+            // 更新手機底部導覽列樣式
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = 'mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition text-brand-tangerine bg-brand-cream/80';
+                } else {
+                    btn.className = 'mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition text-stone-500 hover:text-stone-800';
+                }
+            });
+
+            // 切換後捲回內容頂端 (避免手機長頁面停在底部)
+            if (window.scrollY > 220) {
+                window.scrollTo({ top: 180, behavior: 'smooth' });
+            }
+            lucide.createIcons();
+        }
+
+        // ==================== 行程表渲染邏輯 ====================
+        function renderDaySelector() {
+            const container = document.getElementById('day-selector');
+            container.innerHTML = ITINERARY_DATA.map(d => {
+                const isActive = d.day === currentDay;
+                return `
+                    <button onclick="selectDay(${d.day})" class="shrink-0 px-4 py-2.5 rounded-2xl font-bold text-sm transition flex items-center gap-2 border ${
+                        isActive
+                        ? 'bg-brand-olive text-white border-brand-olive shadow-md scale-[1.02]'
+                        : 'bg-white text-stone-600 border-stone-200 hover:border-brand-olive/50 hover:bg-brand-cream/40'
+                    }">
+                        <span class="px-1.5 py-0.5 rounded-md text-xs ${isActive ? 'bg-white/20 text-white' : 'bg-brand-cream text-brand-oliveDark'}">Day ${d.day}</span>
+                        <span>${d.date}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectDay(dayNum) {
+            currentDay = dayNum;
+            renderDaySelector();
+            renderItinerary(dayNum);
+            lucide.createIcons();
+        }
+
+        function getCategoryStyle(category) {
+            switch(category) {
+                case 'spot': return { dot: 'bg-brand-olive', badgeBg: 'bg-brand-olive/10 text-brand-oliveDark', icon: 'camera', label: '景點體驗' };
+                case 'food': return { dot: 'bg-brand-tangerine', badgeBg: 'bg-brand-tangerine/10 text-brand-tangerine', icon: 'utensils', label: '美食饗宴' };
+                case 'hotel': return { dot: 'bg-brand-teal', badgeBg: 'bg-brand-teal/15 text-brand-tealDark', icon: 'bed-double', label: '精選住宿' };
+                default: return { dot: 'bg-brand-orange', badgeBg: 'bg-brand-orange/15 text-brand-orange', icon: 'bus', label: '交通移動' };
+            }
+        }
+
+        function renderItinerary(dayNum) {
+            const dayData = ITINERARY_DATA.find(d => d.day === dayNum);
+            if (!dayData) return;
+
+            // 渲染當日摘要
+            document.getElementById('day-header-card').innerHTML = `
+                <div>
+                    <div class="text-xs font-bold text-brand-olive uppercase tracking-wider">DAY ${dayData.day}・${dayData.date}</div>
+                    <h3 class="text-lg md:text-xl font-black text-stone-900 mt-0.5">${dayData.title}</h3>
+                </div>
+                <div class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-600 bg-brand-creamSoft border border-stone-200 px-3 py-1.5 rounded-xl self-start sm:self-center">
+                    <i data-lucide="route" class="w-4 h-4 text-brand-orange shrink-0"></i>
+                    <span>${dayData.route}</span>
+                </div>
+            `;
+
+            // 渲染時間軸項目
+            const timeline = document.getElementById('timeline-container');
+            timeline.innerHTML = dayData.items.map(item => {
+                const style = getCategoryStyle(item.category);
+                const hasDetail = Boolean(item.placeId && PLACES_DATA[item.placeId]);
+
+                return `
+                    <div class="relative pl-4 sm:pl-6 group">
+                        <!-- 時間軸圓點 -->
+                        <div class="absolute -left-[7px] sm:-left-[7px] top-5 w-3.5 h-3.5 rounded-full ${style.dot} ring-4 ring-brand-creamSoft transition-transform group-hover:scale-125"></div>
+
+                        <!-- 行程卡片 -->
+                        <div ${hasDetail ? `onclick="openDetailModal('${item.placeId}')"` : ''}
+                             class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-card transition ${
+                                 hasDetail ? 'cursor-pointer hover:border-brand-orange/60 hover:shadow-md active:scale-[0.99]' : ''
+                             }">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="inline-flex items-center gap-1 font-bold text-xs md:text-sm text-brand-tangerine bg-brand-cream px-2.5 py-1 rounded-lg">
+                                        <i data-lucide="clock" class="w-3.5 h-3.5"></i> ${item.time}
+                                    </span>
+                                    <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg ${style.badgeBg}">
+                                        <i data-lucide="${style.icon}" class="w-3.5 h-3.5"></i> ${style.label}
+                                    </span>
+                                </div>
+                                ${hasDetail ? `
+                                    <span class="inline-flex items-center gap-1 text-xs font-bold text-brand-oliveDark group-hover:text-brand-tangerine transition self-start sm:self-center">
+                                        查看特色與必體驗 <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
+                                    </span>
+                                ` : ''}
+                            </div>
+                            <h4 class="text-base md:text-lg font-bold text-stone-900 mt-2.5">${item.title}</h4>
+                            <p class="text-sm text-stone-600 mt-1 leading-relaxed">${item.desc}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== 景點/美食/住宿導覽渲染 ====================
+        function filterGuide(type) {
+            currentGuideFilter = type;
+            renderGuideGrid();
+            lucide.createIcons();
+        }
+
+        function renderGuideGrid() {
+            // 更新篩選按鈕狀態
+            document.querySelectorAll('.guide-filter-btn').forEach(btn => {
+                const isSelected = btn.dataset.filter === currentGuideFilter;
+                btn.className = isSelected
+                    ? 'guide-filter-btn px-4 py-2 rounded-xl text-xs font-bold transition bg-brand-olive text-white shadow-sm'
+                    : 'guide-filter-btn px-4 py-2 rounded-xl text-xs font-bold transition bg-brand-creamSoft text-stone-600 border border-stone-200 hover:bg-brand-cream';
+            });
+
+            const list = Object.values(PLACES_DATA).filter(p => currentGuideFilter === 'all' || p.type === currentGuideFilter);
+            const grid = document.getElementById('guide-grid');
+
+            grid.innerHTML = list.map(place => {
+                const style = getCategoryStyle(place.type);
+                return `
+                    <div onclick="openDetailModal('${place.id}')" class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-card hover:shadow-md hover:border-brand-orange/60 transition cursor-pointer flex flex-col justify-between group active:scale-[0.99]">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg ${style.badgeBg}">
+                                    <i data-lucide="${style.icon}" class="w-3.5 h-3.5"></i> ${style.label}
+                                </span>
+                                <span class="text-xs font-bold text-stone-400">${place.day}</span>
+                            </div>
+                            <h3 class="text-lg font-black text-stone-900 group-hover:text-brand-tangerine transition">${place.name}</h3>
+                            <p class="text-xs text-stone-500 mt-1 flex items-center gap-1">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-olive"></i> ${place.location}
+                            </p>
+                            <p class="text-sm text-stone-600 mt-3 line-clamp-3 leading-relaxed">${place.desc}</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs font-bold text-brand-oliveDark group-hover:text-brand-tangerine">
+                            <span>點選看「必體驗亮點」</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== 旅客住宿分配表渲染 (支援即時搜尋) ====================
+        function clearRoomSearch() {
+            document.getElementById('room-search').value = '';
+            renderRoomTable();
+        }
+
+        function renderRoomTable() {
+            const keyword = (document.getElementById('room-search').value || '').trim();
+            const clearBtn = document.getElementById('clear-search-btn');
+            clearBtn.classList.toggle('hidden', keyword.length === 0);
+
+            const filtered = ROOM_DATA.filter(r =>
+                r.names.includes(keyword) || String(r.no) === keyword
+            );
+
+            const container = document.getElementById('room-list-container');
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-10 text-center border border-stone-200 text-stone-500">
+                        <i data-lucide="search-x" class="w-10 h-10 mx-auto text-stone-300 mb-2"></i>
+                        <p class="font-bold">找不到包含「${keyword}」的旅客名單</p>
+                        <p class="text-xs mt-1">請確認姓名是否正確，或清除搜尋條件查看全部名單。</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            // 高亮關鍵字輔助函式
+            const highlight = (text) => {
+                if (!keyword) return text;
+                return text.replaceAll(keyword, `<mark class="bg-brand-cream text-brand-tangerine font-black px-0.5 rounded">${keyword}</mark>`);
+            };
+
+            // 同時渲染：桌面版表格 (md:block) + 手機版精美卡片 (md:hidden)
+            const desktopTable = `
+                <div class="hidden md:block bg-white rounded-2xl border border-stone-200/80 shadow-soft overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-brand-olive text-white text-sm">
+                                <th class="py-3.5 px-4 font-bold w-16 text-center">編號</th>
+                                <th class="py-3.5 px-4 font-bold">旅客姓名（第一位為鑰匙保管者）</th>
+                                <th class="py-3.5 px-4 font-bold">12/17 品文旅</th>
+                                <th class="py-3.5 px-4 font-bold">12/18 上河圖</th>
+                                <th class="py-3.5 px-4 font-bold">12/19 客亭商旅</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-stone-100 text-sm">
+                            ${filtered.map((r, idx) => `
+                                <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-brand-creamSoft/60'} hover:bg-brand-cream/40 transition">
+                                    <td class="py-3.5 px-4 text-center font-bold text-brand-oliveDark">${r.no}</td>
+                                    <td class="py-3.5 px-4 font-bold text-stone-900">${highlight(r.names)}</td>
+                                    <td class="py-3.5 px-4 text-stone-700"><span class="bg-brand-teal/10 text-brand-tealDark px-2.5 py-1 rounded-lg text-xs font-bold">${r.d1}</span></td>
+                                    <td class="py-3.5 px-4 text-stone-700"><span class="bg-brand-olive/10 text-brand-oliveDark px-2.5 py-1 rounded-lg text-xs font-bold">${r.d2}</span></td>
+                                    <td class="py-3.5 px-4 text-stone-700"><span class="bg-brand-orange/10 text-brand-tangerine px-2.5 py-1 rounded-lg text-xs font-bold">${r.d3}</span></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            const mobileCards = `
+                <div class="md:hidden space-y-3">
+                    ${filtered.map(r => `
+                        <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-card">
+                            <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-stone-100">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-full bg-brand-olive text-white text-xs font-black flex items-center justify-center shrink-0">${r.no}</span>
+                                    <span class="font-black text-base text-stone-900">${highlight(r.names)}</span>
+                                </div>
+                                <span class="text-[11px] font-bold text-stone-400 shrink-0">首位管鑰匙</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 text-center">
+                                <div class="bg-brand-teal/10 rounded-xl p-2">
+                                    <div class="text-[10px] font-bold text-brand-tealDark">12/17 品文旅</div>
+                                    <div class="text-xs font-bold text-stone-800 mt-0.5">${r.d1}</div>
+                                </div>
+                                <div class="bg-brand-olive/10 rounded-xl p-2">
+                                    <div class="text-[10px] font-bold text-brand-oliveDark">12/18 上河圖</div>
+                                    <div class="text-xs font-bold text-stone-800 mt-0.5">${r.d2}</div>
+                                </div>
+                                <div class="bg-brand-orange/10 rounded-xl p-2">
+                                    <div class="text-[10px] font-bold text-brand-tangerine">12/19 客亭</div>
+                                    <div class="text-xs font-bold text-stone-800 mt-0.5">${r.d3}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            container.innerHTML = desktopTable + mobileCards;
+            lucide.createIcons();
+        }
+
+        // ==================== 互動打包清單 (localStorage 儲存) ====================
+        function getSavedChecklist() {
+            try {
+                return JSON.parse(localStorage.getItem('hf_yilan_2026_checklist') || '{}');
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function togglePackingItem(id) {
+            const saved = getSavedChecklist();
+            saved[id] = !saved[id];
+            try {
+                localStorage.setItem('hf_yilan_2026_checklist', JSON.stringify(saved));
+            } catch (e) {}
+            renderPackingChecklist();
+        }
+
+        function resetChecklist() {
+            try {
+                localStorage.removeItem('hf_yilan_2026_checklist');
+            } catch (e) {}
+            renderPackingChecklist();
+        }
+
+        function renderPackingChecklist() {
+            const saved = getSavedChecklist();
+            let checkedCount = 0;
+            const container = document.getElementById('packing-checklist');
+
+            container.innerHTML = PACKING_ITEMS.map(item => {
+                const isChecked = Boolean(saved[item.id]);
+                if (isChecked) checkedCount++;
+                return `
+                    <label onclick="togglePackingItem('${item.id}')" class="flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition select-none ${
+                        isChecked
+                        ? 'bg-brand-teal/10 border-brand-teal/40 text-stone-500'
+                        : 'bg-brand-creamSoft/60 border-stone-200 hover:border-brand-orange/50 text-stone-800'
+                    }">
+                        <div class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 transition ${
+                            isChecked ? 'bg-brand-teal text-white' : 'bg-white border-2 border-stone-300'
+                        }">
+                            ${isChecked ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+                        </div>
+                        <span class="text-sm font-medium ${isChecked ? 'line-through' : ''}">${item.text}</span>
+                    </label>
+                `;
+            }).join('');
+
+            document.getElementById('checklist-progress').textContent = `已完成 ${checkedCount} / ${PACKING_ITEMS.length}`;
+            lucide.createIcons();
+        }
+
+        // ==================== 防暈車 17 招與摺疊手風琴 ====================
+        function renderMotionTips() {
+            const container = document.getElementById('motion-tips-grid');
+            container.innerHTML = MOTION_TIPS.map((tip, index) => `
+                <div class="flex items-center gap-2.5 bg-brand-creamSoft border border-stone-200/70 rounded-xl p-2.5">
+                    <span class="w-6 h-6 rounded-full bg-brand-teal/15 text-brand-tealDark text-xs font-black flex items-center justify-center shrink-0">${index + 1}</span>
+                    <span class="text-stone-700 font-medium">${tip}</span>
+                </div>
+            `).join('');
+        }
+
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById(`icon-${id}`);
+            const isHidden = content.classList.contains('hidden');
+            content.classList.toggle('hidden');
+            icon.classList.toggle('rotate-180', isHidden);
+        }
+
+        // ==================== 詳細介紹彈窗 (Modal) ====================
+        function openDetailModal(placeId) {
+            const place = PLACES_DATA[placeId];
+            if (!place) return;
+
+            const modal = document.getElementById('detail-modal');
+            const header = document.getElementById('modal-header');
+            const badge = document.getElementById('modal-badge');
+
+            // 依類別設定彈窗頂部主題色
+            if (place.type === 'spot') {
+                header.className = 'px-6 py-5 text-white relative shrink-0 bg-gradient-to-r from-brand-olive to-brand-oliveDark';
+                badge.textContent = `旅遊景點・${place.day}`;
+            } else if (place.type === 'food') {
+                header.className = 'px-6 py-5 text-white relative shrink-0 bg-gradient-to-r from-brand-orange to-brand-tangerine';
+                badge.textContent = `餐食饗宴・${place.day}`;
+            } else {
+                header.className = 'px-6 py-5 text-white relative shrink-0 bg-gradient-to-r from-brand-tealDark to-brand-teal';
+                badge.textContent = `精選住宿・${place.day}`;
+            }
+
+            document.getElementById('modal-title').textContent = place.name;
+            document.getElementById('modal-location').innerHTML = `<i data-lucide="map-pin" class="w-3.5 h-3.5"></i> ${place.location}`;
+            document.getElementById('modal-desc').textContent = place.desc;
+            document.getElementById('modal-mustdo').textContent = place.mustDo;
+
+            const noteBox = document.getElementById('modal-note-box');
+            if (place.note) {
+                document.getElementById('modal-note').textContent = place.note;
+                noteBox.classList.remove('hidden');
+            } else {
+                noteBox.classList.add('hidden');
+            }
+
+            document.getElementById('modal-map-link').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.mapQuery || place.name)}`;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        // 支援按 ESC 鍵關閉彈窗
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeDetailModal();
+        });
+    </script>
 </body>
 </html>
