@@ -12,7 +12,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 引入 Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Tailwind 自訂色票設定 (依據上傳色票圖) -->
+    <!-- Tailwind 自訂色票設定 (依據上傳色票圖五色配置) -->
     <script>
         tailwind.config = {
             theme: {
@@ -41,7 +41,7 @@
         }
     </script>
     <style>
-        /* 自訂細緻捲軸與平滑捲動 */
+        /* 平滑捲動與隱藏橫向捲軸 */
         html {
             scroll-behavior: smooth;
         }
@@ -95,6 +95,7 @@
                         <div>
                             <div class="text-xs font-bold text-brand-tealDark uppercase tracking-wider">緊急聯絡人 / 領隊</div>
                             <div class="font-bold text-base text-stone-900">雅玟 <span class="text-sm font-semibold text-stone-600">0921-038-263</span></div>
+                            <div class="text-[11px] text-stone-500">司機資訊：出發當日公布</div>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 pt-1 sm:pt-0 sm:pl-2 sm:border-l border-stone-200">
@@ -145,7 +146,7 @@
                     </div>
                     <div>
                         <h2 class="font-bold text-stone-900 text-sm md:text-base">Day 1 出發提醒：12/17 早上 06:30 集合，07:00 準時發車</h2>
-                        <p class="text-xs md:text-sm text-stone-600 mt-0.5">集合地點：屏東市長耘花園（屏東市瑞光路三段）｜點選下方有「查看特色」標籤的卡片即可閱讀詳細介紹！</p>
+                        <p class="text-xs md:text-sm text-stone-600 mt-0.5">集合地點：屏東市長耘花園（屏東市瑞光路三段）｜點選下方帶有「查看特色」或「查看菜單」的卡片即可展開詳情！</p>
                     </div>
                 </div>
                 <span class="inline-flex items-center gap-1 text-xs font-bold text-brand-oliveDark bg-white/80 px-3 py-1.5 rounded-full self-start sm:self-center shrink-0">
@@ -184,11 +185,11 @@
                             <i data-lucide="compass" class="w-6 h-6 text-brand-olive"></i>
                             特色景點・在地餐食・精選住宿
                         </h2>
-                        <p class="text-sm text-stone-500 mt-1">點選任一張卡片，快速掌握地點特色、必體驗亮點與 Google 地圖位置。</p>
+                        <p class="text-sm text-stone-500 mt-1">點選任一張卡片，快速掌握地點特色、必體驗亮點、專屬菜單與 Google 地圖位置。</p>
                     </div>
                     <!-- 分類篩選膠囊按鈕 -->
                     <div class="flex flex-wrap gap-2" id="guide-filters">
-                        <button onclick="filterGuide('all')" data-filter="all" class="guide-filter-btn px-4 py-2 rounded-xl text-xs font-bold transition">全部 (20)</button>
+                        <button onclick="filterGuide('all')" data-filter="all" class="guide-filter-btn px-4 py-2 rounded-xl text-xs font-bold transition">全部</button>
                         <button onclick="filterGuide('spot')" data-filter="spot" class="guide-filter-btn px-4 py-2 rounded-xl text-xs font-bold transition">旅遊景點</button>
                         <button onclick="filterGuide('food')" data-filter="food" class="guide-filter-btn px-4 py-2 rounded-xl text-xs font-bold transition">餐食饗宴</button>
                         <button onclick="filterGuide('hotel')" data-filter="hotel" class="guide-filter-btn px-4 py-2 rounded-xl text-xs font-bold transition">精選住宿</button>
@@ -213,15 +214,15 @@
                         </h2>
                         <p class="text-sm text-stone-500 mt-1">
                             <span class="inline-block bg-brand-cream text-brand-tangerine font-bold px-2 py-0.5 rounded-md mr-1">房號當天宣布</span>
-                            每位名單<strong>第一位為鑰匙保管者</strong>。可輸入姓名快速查詢三晚房型！
+                            每組名單<strong>第一位為鑰匙保管者</strong>。可輸入姓名快速查詢三晚房型！
                         </p>
                     </div>
                     <!-- 姓名快速搜尋框 -->
                     <div class="relative w-full md:w-72">
                         <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="room-search" oninput="renderRoomTable()" placeholder="輸入旅客姓名搜尋（例：雅玟、冠佑）"
+                        <input type="text" id="room-search" oninput="renderRoomTable()" placeholder="輸入旅客姓名搜尋（例：冠佑、美卉）"
                             class="w-full pl-10 pr-9 py-2.5 bg-brand-creamSoft border border-brand-olive/30 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange transition">
-                        <button onclick="clearRoomSearch()" id="clear-search-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700">
+                        <button onclick="clearRoomSearch()" id="clear-search-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700" aria-label="清除搜尋">
                             <i data-lucide="x-circle" class="w-4 h-4"></i>
                         </button>
                     </div>
@@ -246,7 +247,7 @@
 
             <!-- 桌面版表格 & 手機版卡片容器 -->
             <div id="room-list-container">
-                <!-- 由 JS 動態渲染 (自動適應手機卡片與桌面表格) -->
+                <!-- 由 JS 動態渲染 -->
             </div>
         </section>
 
@@ -269,7 +270,7 @@
                         </li>
                         <li class="flex items-start gap-2.5">
                             <span class="font-bold text-brand-tangerine shrink-0">回程預估：</span>
-                            <span>Day 4 (12/20) 預計晚間 19:30～21:30 返抵屏東長耘花園（依當日實際路況調整）。</span>
+                            <span>Day 4 (12/20) 預計晚間 19:30～21:30 返抵屏東長耘花園（視當日路況調整）。</span>
                         </li>
                     </ul>
                 </div>
@@ -286,7 +287,7 @@
                         </li>
                         <li class="flex items-start gap-2">
                             <i data-lucide="footprints" class="w-4 h-4 text-brand-olive shrink-0 mt-1"></i>
-                            <span><strong>舒適防滑鞋：</strong>見晴懷古步道、羅東林場與粉鳥林等景點有木棧道與碎石路，請穿著防滑運動鞋或健走鞋。</span>
+                            <span><strong>舒適防滑鞋：</strong>見晴懷古步道、羅東林場與粉鳥林秘境等景點需步行木棧道或碎石路，請穿著防滑運動鞋或健走鞋。</span>
                         </li>
                     </ul>
                 </div>
@@ -419,7 +420,7 @@
                 <!-- 專屬菜單區塊 (若有) -->
                 <div id="modal-menu-box" class="hidden space-y-2.5">
                     <h4 class="text-sm font-black text-brand-oliveDark flex items-center gap-1.5">
-                        <i data-lucide="utensils-crossed" class="w-4 h-4 text-brand-orange"></i> 本次外燴專屬菜單
+                        <i data-lucide="utensils-crossed" class="w-4 h-4 text-brand-orange"></i> 12/18 上河圖晚餐外燴專屬菜單
                     </h4>
                     <div id="modal-menu-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
                 </div>
@@ -445,111 +446,126 @@
 
     <!-- ==================== 完整資料與互動邏輯 (JavaScript) ==================== -->
     <script>
-        // 1. 地點、美食、住宿詳細資料庫 (完全依據手冊內容建置)
+        // 1. 地點、美食、住宿詳細資料庫 (整合 PDF 手冊與最新更正內容)
         const PLACES_DATA = {
             // --- 景點 (spot) ---
             yawen: {
                 id: 'yawen', type: 'spot', day: 'Day 1',
-                name: '雅聞香草植物工廠', location: '桃園市楊梅區',
-                desc: '位於桃園楊梅，是一座結合歐式庭園景觀與香草培育的觀光工廠。園區內種植了大量玫瑰、薰衣草與各類香草，充滿浪漫的異國氛圍。',
+                name: '雅聞香草植物工廠',
+                location: '苗栗縣三義鄉',
+                desc: '位於苗栗縣三義鄉，是一座結合歐式庭園景觀與香草培育的觀光工廠。園區內種植了大量玫瑰、薰衣草與各類香草，充滿浪漫的異國氛圍。',
                 mustDo: '一定要在夢幻的玫瑰花廊與歐式噴水池畔拍照留念，走進植物工廠參觀高科技無塵室水耕蔬菜栽培，最後別忘了品嚐一支濃郁香甜的玫瑰霜淇淋，並挑選天然草本洗沐保養品作為伴手禮。',
-                mapQuery: '雅聞魅力博覽館'
+                mapQuery: '雅聞香草植物工廠 苗栗縣三義鄉西湖村八櫃42號'
             },
             huichao: {
                 id: 'huichao', type: 'spot', day: 'Day 1',
-                name: '回巢 Homing 農場', location: '宜蘭縣礁溪鄉',
+                name: '回巢農場',
+                location: '宜蘭縣礁溪鄉',
                 desc: '位於宜蘭礁溪，以美國西部荒野牧場為主題打造，木造穀倉與仙人掌造景讓人彷彿一秒置身德州。這裡最大的特色是可以與溫馴可愛的動物近距離互動。',
-                mustDo: '拿著牧草餵食呆萌的笑笑羊、水豚君與象龜，還能抱起毛茸茸的天竺鼠拍照，非常適合放鬆療癒。',
-                mapQuery: '回巢 Homing 礁溪'
+                mustDo: '必體驗拿著牧草餵食呆萌的笑笑羊、水豚君與象龜，還能抱起毛茸茸的天竺鼠拍照，非常適合放鬆療癒。',
+                mapQuery: '宜蘭礁溪 回巢農場'
             },
             jiaoxi: {
                 id: 'jiaoxi', type: 'spot', day: 'Day 1',
-                name: '礁溪市區・溫泉公園', location: '宜蘭縣礁溪鄉',
-                desc: '以罕見的平地碳酸氫鈉泉（美人湯）聞名全台，整個市區瀰漫著悠閒的溫泉鄉氣息。',
-                mustDo: '一定要去湯圍溝溫泉公園或礁溪溫泉公園體驗免費的戶外泡腳池，感受暖流舒緩雙腳的疲憊；夜晚則推薦漫步在熱鬧的街頭，買一份三星蔥油餅、花生捲冰淇淋等宜蘭在地小吃，享受溫泉小鎮的夜生活。',
-                mapQuery: '湯圍溝溫泉公園'
+                name: '礁溪市區漫遊',
+                location: '宜蘭縣礁溪鄉',
+                desc: '以罕見的平地碳酸氫鈉泉（美人湯）聞名全台，整個市區瀰漫著悠閒的溫泉鄉氣息，非常適合晚餐後散步採買。',
+                mustDo: '一定要去湯圍溝溫泉公園或礁溪溫泉公園體驗免費的戶外泡腳池，感受暖流舒緩雙腳的疲憊；夜晚漫步街頭買份三星蔥油餅、花生捲冰淇淋等在地小吃，享受溫泉小鎮夜生活。',
+                mapQuery: '湯圍溝溫泉公園 宜蘭礁溪'
             },
             taipingshan: {
                 id: 'taipingshan', type: 'spot', day: 'Day 2',
-                name: '太平山國家森林遊樂區', location: '宜蘭縣大同鄉',
-                desc: '海拔約兩千公尺，終年雲霧繚繞，擁有壯麗的原始紅檜與扁柏森林。',
-                mustDo: '最不可錯過搭乘懷舊的黃色「蹦蹦車」穿梭在山林間，感受昔日林業鐵道的風情；若體力允許，極力推薦走一趟被譽為全球最美小徑之一的「見晴懷古步道」，欣賞青苔覆蓋的廢棄鐵軌與如夢似幻的雲海景致。',
-                note: '蹦蹦車每日上午 07:00 於太平山站開始售票，僅提供現場售票。山區氣溫低且易有霧氣，請務必做好保暖並穿防滑鞋。',
+                name: '太平山國家森林遊樂區',
+                location: '宜蘭縣大同鄉',
+                desc: '海拔約兩千公尺，終年雲霧繚繞，擁有壯麗的原始紅檜與扁柏森林，是北台灣最具代表性的高山森林秘境。',
+                mustDo: '最不可錯過搭乘懷舊的黃色「蹦蹦車」穿梭在山林間，並走一趟被譽為全球最美小徑之一的「見晴懷古步道」，欣賞青苔覆蓋的廢棄鐵軌與如夢似幻的雲海景致。',
+                note: '蹦蹦車每日上午 07:00 於太平山站開始僅現場售票；山區氣溫低且易起霧，請務必備妥防風保暖外套與防滑鞋。',
                 mapQuery: '太平山國家森林遊樂區'
             },
-            luodong_forest: {
-                id: 'luodong_forest', type: 'spot', day: 'Day 3',
-                name: '羅東林業文化園區', location: '宜蘭縣羅東鎮',
-                desc: '前身為日治時期台灣三大林場之一的太平山林場貯木場，完整保留了濃厚的林業歷史底蘊，園區內綠樹成蔭。',
-                mustDo: '沿著環池木棧道散步，欣賞昔日用來浸泡原木的貯木池水景與水鳥生態，並在日式木造員工宿舍群與復古蒸汽火車頭前感受歲月靜好的氛圍。',
+            luodong_forestry: {
+                id: 'luodong_forestry', type: 'spot', day: 'Day 3',
+                name: '羅東林業文化園區',
+                location: '宜蘭縣羅東鎮',
+                desc: '前身為日治時期台灣三大林場之一的太平山林場貯木場，完整保留了濃厚的林業歷史底蘊，園區內綠樹成蔭、生態豐富。',
+                mustDo: '沿著環池木棧道散步，欣賞昔日用來浸泡原木的貯木池水景與水鳥生態，並在日式木造員工宿舍群與復古蒸汽火車頭前合影，感受歲月靜好的氛圍。',
                 mapQuery: '羅東林業文化園區'
             },
-            daka_guangfu: {
-                id: 'daka_guangfu', type: 'spot', day: 'Day 3',
-                name: '台泥 DAKA 園區・花蓮光復糖廠', location: '花蓮縣秀林鄉 / 光復鄉',
-                desc: '台泥 DAKA 園區是將水泥廠轉型為生態與循環經濟的永續基地；花蓮光復糖廠則承載了昔日製糖年代的珍貴記憶。',
-                mustDo: '在 DAKA 園區整點欣賞結合雨水循環的「和平花」太陽能裝置藝術與水舞秀，逛逛太魯閣族市集；在光復糖廠則一定要坐在日式木造宿舍旁的魚池邊，點一球濃郁的月明冰（紅豆牛奶加生蛋黃）或榴槤冰淇淋！',
-                note: '此為 Day 3 彈性停留景點，將視當日交通路況安排停留時間。',
+            daka_sugar: {
+                id: 'daka_sugar', type: 'spot', day: 'Day 3',
+                name: '台泥 DAKA 園區・花蓮光復糖廠',
+                location: '花蓮縣秀林鄉和平村 / 光復鄉',
+                desc: '台泥 DAKA 園區將水泥廠轉型為生態與循環經濟的永續基地；而花蓮光復糖廠則承載了製糖年代的珍貴記憶，保留大片日式木造宿舍。',
+                mustDo: '在 DAKA 園區整點欣賞結合雨水循環的「和平花」太陽能裝置藝術與水舞秀，逛逛太魯閣族市集；到光復糖廠必在魚池邊品嚐濃郁的月明冰（紅豆牛奶加生蛋黃）或榴槤冰淇淋！',
+                note: '本段為彈性停留景點，領隊將依當日車程與時間彈性安排。',
                 mapQuery: '台泥DAKA園區'
+                
             },
             yuli_shrine: {
                 id: 'yuli_shrine', type: 'spot', day: 'Day 4',
-                name: '玉里神社遺址', location: '花蓮縣玉里鎮',
-                desc: '隱身在花蓮玉里鎮民宅巷弄山坡上的縣定古蹟，保留了日治時期神社的原始風貌。',
-                mustDo: '沿著石階緩步而上，穿過兩座古樸的石造鳥居與成排的石燈籠，在綠意盎然的樹林間感受靜謐肅穆的歷史氛圍，登上最高處還能俯瞰玉里鎮的純樸市景。',
-                note: 'Day 4 早上 08:00-08:45 為自由參加行程，建議穿著好走運動鞋。',
-                mapQuery: '玉里神社遺址'
+                name: '玉里神社遺址',
+                location: '花蓮縣玉里鎮',
+                desc: '隱身在花蓮玉里鎮民宅巷弄山坡上的縣定古蹟，完整保留了日治時期神社的原始風貌與靜謐氛圍。',
+                mustDo: '沿著石階緩步而上，穿過兩座古樸的石造鳥居與成排的石燈籠，在綠意盎然的樹林間拍照留念，登上最高處還能俯瞰玉里鎮的純樸市景。',
+                note: 'Day 4 早晨 08:00-08:45 為自由參加行程，建議穿著好走的運動鞋。',
+                mapQuery: '玉里神社遺址 花蓮玉里'
             },
             dulan_park: {
                 id: 'dulan_park', type: 'spot', day: 'Day 4',
-                name: '熊都蘭文創園區 / 新東糖廠', location: '台東縣東河鄉都蘭',
-                desc: '由廢棄的紅糖製造廠轉型而成，如今已成為東海岸最具代表性的藝術聚落與原住民文化基地，園區內擁有 3D 立體彩繪牆、寬闊綠地草坪與粗獷的工業遺址美學。',
-                mustDo: '逛逛由老倉庫改建的藝術家工作室與特色小店，欣賞漂流木雕塑與手作工藝，並在 3D 彩繪牆與大草坪拍照打卡，感受最道地的台東慢活靈魂。',
-                note: '此為 Day 4 彈性停留景點。',
-                mapQuery: '新東糖廠文化園區'
+                name: '熊都蘭文創園區（新東糖廠）',
+                location: '台東縣東河鄉都蘭村',
+                desc: '由廢棄的紅糖製造廠轉型而成，如今已成為東海岸最具代表性的藝術聚落與原住民文化基地，擁有寬闊綠地草坪與 3D 立體彩繪牆。',
+                mustDo: '逛逛由老倉庫改建的藝術家工作室與特色小店，欣賞漂流木雕塑與手作工藝，並在 3D 立體彩繪牆前拍下趣味美照，感受最道地的台東慢活靈魂。',
+                note: '彈性停留景點，並將沿著台 11 線欣賞壯闊的太平洋海岸風光。',
+                mapQuery: '都蘭新東糖廠文化園區 台東'
             },
-            fuxing_temple: {
-                id: 'fuxing_temple', type: 'spot', day: 'Day 4',
-                name: '太麻里福興宮（招財貓土地公廟）', location: '台東縣太麻里鄉',
-                desc: '位於台東太麻里，是當地居民重要的信仰中心，主祀福德正神，廟宇建築莊嚴宏偉且緊鄰太平洋海岸，以超人氣的巨型招財貓造景聞名。',
-                mustDo: '除了參拜祈求旅途平安順遂，最特別的體驗是求取招財開運的「土地公發財金」，與招財貓拍照打卡，並欣賞湛藍的太平洋海景。',
-                mapQuery: '太麻里福興宮'
+            taimali_fuxing: {
+                id: 'taimali_fuxing', type: 'spot', day: 'Day 4',
+                name: '太麻里福興宮（招財貓土地公廟）',
+                location: '台東縣太麻里鄉',
+                desc: '位於台東太麻里，是當地居民重要的信仰中心，主祀福德正神，廟宇建築莊嚴宏偉且緊鄰太平洋海岸，並以可愛的招財貓土地公特色聞名。',
+                mustDo: '除了參拜祈求旅途平安順遂、求取招財開運的「土地公發財金」，也非常推薦與招財貓造景拍照打卡，順道遠眺湛藍的太平洋海景。',
+                mapQuery: '太麻里福興宮 台東'
             },
             dawu_station: {
                 id: 'dawu_station', type: 'spot', day: 'Day 4',
-                name: '大武之心南迴驛站', location: '台東縣大武鄉',
+                name: '大武之心南迴驛站',
+                location: '台東縣大武鄉',
                 desc: '座落於台東大武鄉海濱，是南迴公路上規模最大、最醒目的新地標，流線型的白色建築宛如一艘停泊在海岸邊的巨輪。',
-                mustDo: '登上二樓的觀景平台，將無邊無際的太平洋海景與南迴山脈盡收眼底，同時在館內特色選物店品嚐一杯台東在地紅烏龍茶，購買小農伴手禮為旅程補充能量。',
-                mapQuery: '大武之心南迴驛站'
+                mustDo: '登上二樓觀景平台，將無邊無際的太平洋海景與南迴山脈盡收眼底，同時在館內特色選物店品嚐一杯台東在地紅烏龍茶，採購小農伴手禮。',
+                mapQuery: '大武之心南迴驛站 台東'
             },
 
             // --- 餐食 (food) ---
-            dayangmei: {
-                id: 'dayangmei', type: 'food', day: 'Day 1 午餐',
-                name: '大楊梅鵝莊（龍潭店）', location: '桃園市龍潭區',
-                desc: '桃園楊梅極具代表性的客家美食老店，以精湛的烹調技藝將傳統客家菜餚與鵝肉料理完美結合。',
-                mustDo: '一定要品嚐招牌「土鵝肉切盤」，鵝肉鮮嫩多汁、皮 Q 不油膩，搭配店家特製客家桔醬或辣椒醬油更添風味；客家米苔目、客家小炒、薑絲大腸與悶筍更是展現客家鹹香底蘊的必吃菜色。',
+            dayangmei_goose: {
+                id: 'dayangmei_goose', type: 'food', day: 'Day 1 午餐',
+                name: '大楊梅鵝莊（龍潭店）',
+                location: '桃園市龍潭區',
+                desc: '桃園極具代表性的客家美食老店，以精湛的烹調技藝將傳統客家菜餚與鵝肉料理完美結合，是北上途中的絕佳饗宴。',
+                mustDo: '一定要品嚐招牌「土鵝肉切盤」，鵝肉鮮嫩多汁、皮 Q 不油膩，沾上客家桔醬或辣椒醬油最對味；搭配滑順米苔目、客家小炒、薑絲大腸與悶筍，感受道地客家鹹香底蘊。',
                 mapQuery: '大楊梅鵝莊 龍潭店'
             },
             chushixuan: {
                 id: 'chushixuan', type: 'food', day: 'Day 1 晚餐',
-                name: '初食軒（礁溪櫻桃鴨全鴨宴）', location: '宜蘭縣礁溪鄉（福朋喜來登）',
-                desc: '位於宜蘭礁溪福朋喜來登酒店內的精緻中餐廳，結合宜蘭在地農特產與頂級粵菜手藝。',
-                mustDo: '最負盛名的「廣式一品鴨五吃」！主廚嚴選宜蘭櫻桃鴨烤至外皮酥脆油亮，無論是經典的片皮鴨捲餅、創意十足的「櫻桃鴨握壽司」，還是濃郁溫潤的鴨架湯，每一口都能感受鴨油在口中化開的極致享受。',
-                mapQuery: '初食軒 礁溪福朋喜來登'
+                name: '初食軒（礁溪櫻桃鴨全鴨宴）',
+                location: '宜蘭縣礁溪鄉（福朋喜來登酒店內）',
+                desc: '結合宜蘭在地農特產與頂級粵菜手藝的精緻中餐廳，環境優雅舒適，是礁溪最具指標性的烤鴨名店。',
+                mustDo: '最負盛名的「廣式一品鴨五吃」！主廚嚴選宜蘭櫻桃鴨烤至外皮酥脆油亮，無論是經典片皮鴨捲餅、創意十足的「櫻桃鴨握壽司」，還是濃郁溫潤的鴨架湯，每一口都令人驚豔。',
+                mapQuery: '礁溪福朋喜來登酒店 初食軒'
             },
-            taiping_food: {
-                id: 'taiping_food', type: 'food', day: 'Day 2 午餐',
-                name: '太平山莊餐廳', location: '宜蘭縣大同鄉（太平山內）',
-                desc: '位於太平山國家森林遊樂區內，提供在高山低溫中暖心又暖胃的中式團體合菜料理，食材多採用宜蘭山區栽種的高冷時蔬。',
+            taiping_restaurant: {
+                id: 'taiping_restaurant', type: 'food', day: 'Day 2 午餐',
+                name: '太平山莊餐廳',
+                location: '宜蘭縣大同鄉太平山莊內',
+                desc: '位於太平山國家森林遊樂區內，在海拔兩千公尺的高山低溫中，提供暖心又暖胃的中式山林團體合菜。',
                 mustDo: '在雲霧繚繞的山林景觀陪伴下，大口享用清甜爽脆的高山高麗菜、香氣撲鼻的三星蔥料理以及熱騰騰的養生湯品，為健行後的身體補充滿滿元氣。',
                 mapQuery: '太平山莊餐廳'
             },
-            tiezhilu: {
-                id: 'tiezhilu', type: 'food', day: 'Day 2 晚餐',
-                name: '鐵支路到府外燴（上河圖歡樂聚會）', location: '宜蘭縣冬山鄉（上河圖渡假會館）',
-                desc: '專程安排到府外燴服務，結合精緻西式排餐與澎湃台式海陸佳餚，直接在冬山上河圖渡假會館內享用最熱鬧溫馨的團體聚餐時光！',
-                mustDo: '必嚐軟嫩入味的法式紅酒燉牛肉、香氣四溢的燒烤豬肋排與香草炭烤雞腿排，搭配清蒸蔥蒜鮮魚、海潮白灼鮮蝦以及暖心暖胃的剝皮辣椒雞湯，在山林冬夜裡大快朵頤。',
+            catering_dinner: {
+                id: 'catering_dinner', type: 'food', day: 'Day 2 晚餐',
+                name: '冬山・上河圖到府外燴饗宴',
+                location: '宜蘭縣冬山鄉（上河圖渡假會館內）',
+                desc: '特別安排於上河圖渡假會館內享用澎湃豐盛的精緻到府外燴，融合中西式主廚手路菜、鮮美海陸佳餚與暖胃湯品，讓全體夥伴在民宿空間內輕鬆自在、舉杯同歡。',
+                mustDo: '必嚐慢火細燉的「法式紅酒燉牛肉」、香氣四溢的「燒烤豬肋排」與「香草炭烤雞腿排」，搭配微辣暖身的「剝皮辣椒雞湯」與鮮甜清蒸鮮魚、白灼鮮蝦，享受最溫馨熱鬧的包棟聚會時光！',
                 menu: [
                     { category: '時蔬', items: ['彩椒綠花椰佐胡麻醬', '上湯娃娃菜', '煙燻鴨胸佐時蔬'] },
                     { category: '湯品', items: ['剝皮辣椒雞湯'] },
@@ -558,237 +574,250 @@
                     { category: '主食（擇一）', items: ['黃金火腿炒飯 / 古早味肉絲炒米粉'] },
                     { category: '甜品', items: ['季節時令水果盤'] }
                 ],
-                mapQuery: '冬山 上河圖渡假會館'
+                mapQuery: '宜蘭冬山 上河圖渡假會館'
             },
-            fenniaolin: {
-                id: 'fenniaolin', type: 'food', day: 'Day 3 午餐',
-                name: '粉鳥林的一把小雨傘', location: '宜蘭縣南澳鄉東澳',
-                desc: '位於宜蘭東澳粉鳥林漁港附近的特色海產餐廳，直接引進當日現撈的定置漁網漁獲，融合原住民與漁港海鮮風味，新鮮度無可挑剔。',
-                mustDo: '享受最過癮的漁港海鮮大餐，必點剛上岸的清蒸現流鮮魚、鮮甜彈牙的鹽烤大蝦與海瓜子，在海風吹拂下大啖最純粹的大海滋味。',
-                mapQuery: '粉鳥林的一把小雨傘'
+            fenniaolin_umbrella: {
+                id: 'fenniaolin_umbrella', type: 'food', day: 'Day 3 午餐',
+                name: '粉鳥林的一把小雨傘',
+                location: '宜蘭縣蘇澳鎮東澳粉鳥林',
+                desc: '位於宜蘭東澳粉鳥林漁港附近的特色原住民與海產風味餐廳，直接引進當日現撈的定置漁網漁獲，新鮮度無可挑剔。',
+                mustDo: '大啖漁港現流海鮮與原住民風味料理！必嚐剛上岸的清蒸鮮魚、鮮甜彈牙的鹽烤大蝦與海瓜子，在海風吹拂下品嚐最純粹的大海滋味。',
+                mapQuery: '粉鳥林的一把小雨傘 宜蘭東澳'
             },
-            haiyuan: {
-                id: 'haiyuan', type: 'food', day: 'Day 3 晚餐',
-                name: '海圓餐廳', location: '花蓮縣玉里鎮',
-                desc: '花蓮玉里在地深受好評的合菜餐廳，讓大家在結束充實的蘇花與花東縱谷車程後，輕鬆享用豐盛美味的晚餐。',
-                mustDo: '品嚐花蓮在地風味合菜，餐後可順道於玉里街道散步漫遊，感受純樸小鎮的悠閒夜晚。',
-                mapQuery: '花蓮玉里 海圓餐廳'
+            haiyuan_restaurant: {
+                id: 'haiyuan_restaurant', type: 'food', day: 'Day 3 晚餐',
+                name: '海圓餐廳',
+                location: '花蓮縣玉里鎮',
+                desc: '位於花蓮玉里鎮的在地口碑合菜餐廳，食材新鮮實在，提供道地花東縱谷家常美味與澎湃團體合菜。',
+                mustDo: '品嚐花東在地鮮蔬與拿手熱炒合菜，餐後還可以悠閒地在玉里鎮街道散步漫遊，感受純樸的東部小鎮夜色。',
+                mapQuery: '玉里 海圓餐廳 花蓮'
             },
             dulan_chicken: {
                 id: 'dulan_chicken', type: 'food', day: 'Day 4 午餐',
-                name: '都蘭桶子雞', location: '台東縣東河鄉都蘭',
-                desc: '位於台東都蘭台 11 線旁的人氣美食，以傳統木炭與鐵桶慢火悶烤出金黃誘人的柴燒桶子雞聞名。',
-                mustDo: '戴上手套親自將剛出爐、熱氣騰騰的桶子雞「手撕拆解」，看著飽滿雞汁流出，將鮮嫩雞肉沾上精華雞油與胡椒鹽，搭配台東在地野菜，讓人吮指回味！',
-                mapQuery: '都蘭桶子雞'
+                name: '都蘭桶子雞',
+                location: '台東縣東河鄉都蘭（台 11 線旁）',
+                desc: '位於台東都蘭台 11 線旁的人氣美食，以傳統木炭柴燒與鐵桶慢火悶烤出金黃誘人的烤雞聞名，香氣四溢。',
+                mustDo: '戴上手套親自將剛出爐、熱氣騰騰的柴燒桶子雞「手撕拆解」，看著飽滿的雞汁流出，將鮮嫩雞肉沾上精華雞油與胡椒鹽，搭配台東在地野菜，讓人吮指回味！',
+                mapQuery: '都蘭桶子雞 台東'
             },
-            fangxin: {
-                id: 'fangxin', type: 'food', day: 'Day 4 晚餐',
-                name: '枋新饗樂餐廳', location: '屏東縣枋寮鄉',
-                desc: '位於屏東枋寮一帶，是南來北往旅人休憩用餐的優質中式餐廳，擅長運用屏東在地農漁特產入菜。',
-                mustDo: '品嚐枋寮在地石斑魚風味合菜，以及結合海陸鮮味的屏東特色料理，在寬敞舒適的用餐環境中，為四天三夜的精彩旅程畫下滿足句點。',
-                mapQuery: '枋新饗樂餐廳'
+            fangxin_restaurant: {
+                id: 'fangxin_restaurant', type: 'food', day: 'Day 4 晚餐',
+                name: '枋新饗樂餐廳',
+                location: '屏東縣枋寮鄉',
+                desc: '位於屏東枋寮一帶的優質中式餐廳，擅長運用屏東在地農漁特產入菜，環境寬敞舒適，為四天三夜的旅程畫下圓滿句點。',
+                mustDo: '一定要品嚐枋寮在地招牌「石斑魚風味合菜」與屏東特色海陸佳餚，肉質鮮甜Q彈，讓返鄉前的最後一頓晚餐充滿家鄉的滿足滋味。',
+                mapQuery: '枋新饗樂餐廳 屏東枋寮'
             },
 
             // --- 住宿 (hotel) ---
             pin_hotel: {
-                id: 'pin_hotel', type: 'hotel', day: 'Day 1 夜宿 (12/17)',
-                name: '品文旅飯店（礁溪）', location: '宜蘭縣礁溪鄉',
-                desc: '雲朗觀光集團旗下的首家文旅品牌，主打環保、設計感與科技化的自助入住體驗，全館客房皆設有獨立的景觀溫泉湯池。',
-                mustDo: '一定要在房內盡情享受碳酸氫鈉美人湯的滋潤，並到一樓「溫泉 SPA 水療設施」體驗戶外溫泉泳池（請記得攜帶泳衣泳帽），午後也別忘了品嚐飯店貼心準備的免費迎賓點心與豆花！',
+                id: 'pin_hotel', type: 'hotel', day: 'Day 1 住宿 (12/17)',
+                name: '品文旅飯店（礁溪）',
+                location: '宜蘭縣礁溪鄉健康二街',
+                desc: '雲朗觀光集團旗下首家文旅品牌，主打環保、設計感與科技化體驗。飯店最大亮點是全館客房皆設有獨立的景觀溫泉湯池。',
+                mustDo: '入住後在房內盡情享受碳酸氫鈉美人湯的滋潤，也可攜帶泳衣泳帽到一樓「溫泉 SPA 水療設施」體驗戶外溫泉泳池。',
+                note: '房號於抵達當天宣布；使用大眾溫泉 SPA 池請務必攜帶泳衣與泳帽。',
                 mapQuery: '品文旅 礁溪'
             },
             shanghetu: {
-                id: 'shanghetu', type: 'hotel', day: 'Day 2 夜宿 (12/18)',
-                name: '上河圖渡假會館', location: '宜蘭縣冬山鄉（註：行程安排冬山館）',
-                desc: '充滿藝術氣息與人文底蘊的精品渡假旅宿，空間融入古典書畫與現代簡約美學，寬敞舒適且極具渡假氛圍。',
-                mustDo: '在寬敞明亮、採光極佳的客房中徹底放鬆身心，晚上在會館內享用熱鬧的到府外燴聚會，早晨醒來品嚐精緻活力早餐，感受親切如家的款待溫度。',
-                mapQuery: '冬山 上河圖渡假會館'
+                id: 'shanghetu', type: 'hotel', day: 'Day 2 住宿 (12/18)',
+                name: '上河圖渡假會館',
+                location: '宜蘭縣冬山鄉',
+                desc: '充滿藝術氣息與人文底蘊的精品渡假旅宿，館內空間融入古典書畫與現代簡約美學，寬敞明亮且採光極佳。',
+                mustDo: '在溫馨雅致的會館中徹底放鬆身心，晚間於館內享用豐盛的「到府外燴歡樂聚會」，隔天早晨醒來再品嚐管家精心準備的精緻活力早餐，享受親切如家的款待溫度。',
+                note: '房號於抵達當天宣布；晚餐就在會館內舉辦外燴同樂！',
+                mapQuery: '宜蘭冬山 上河圖渡假會館'
             },
             keting: {
-                id: 'keting', type: 'hotel', day: 'Day 3 夜宿 (12/19)',
-                name: '客亭商旅', location: '花蓮縣玉里鎮',
-                desc: '地理位置便利、設計走簡約溫馨路線的優質商旅，房間乾淨舒適，讓夥伴們在長途旅程中獲得充分休息。',
-                mustDo: '利用優越的市區位置，傍晚晚餐後漫步探索玉里在地街道與特色宵夜小吃，享受毫無壓力的輕鬆夜晚。',
-                mapQuery: '客亭商旅 玉里'
+                id: 'keting', type: 'hotel', day: 'Day 3 住宿 (12/19)',
+                name: '客亭商旅',
+                location: '花蓮縣玉里鎮核心地帶',
+                desc: '位於玉里市區核心地帶，地理位置極為便利，整體設計走簡約溫馨路線，乾淨舒適且步行即可輕鬆探索周邊美食商圈。',
+                mustDo: '利用優越的交通位置，傍晚晚餐後漫步玉里街道品嚐在地小吃，隔天早晨體力充沛的話也能輕鬆步行前往附近的玉里神社遺址探訪拍美照！',
+                note: '房號於抵達當天宣布。',
+                mapQuery: '玉里 客亭商旅 花蓮'
             }
         };
 
         // 2. 四天完整行程時間軸資料
         const ITINERARY_DATA = [
             {
-                day: 1, date: '12/17 (四)', title: '出發北上・香氛農場與礁溪美人湯',
-                route: '屏東 ➔ 桃園楊梅/龍潭 ➔ 宜蘭礁溪',
+                day: 1, date: '12/17 (四)', title: '出發北上・回巢農場與礁溪美人湯',
+                route: '屏東 ➔ 苗栗三義 ➔ 桃園龍潭 ➔ 宜蘭礁溪',
                 items: [
-                    { time: '06:30 - 07:00', title: '屏東長耘花園集合出發', desc: '屏東市瑞光路三段，07:00 準時發車（逾時不候）', category: 'transport' },
-                    { time: '10:20 - 10:50', title: '雅聞香草植物工廠', desc: '浪漫玫瑰花廊與香氛體驗', category: 'spot', placeId: 'yawen' },
-                    { time: '12:00 - 13:15', title: '【午餐】大楊梅鵝莊（龍潭店）', desc: '享用招牌土鵝肉、米苔目與道地客家合菜', category: 'food', placeId: 'dayangmei' },
-                    { time: '14:30 - 16:00', title: '回巢農場', desc: '美式荒野牧場，近距離餵食水豚、笑笑羊', category: 'spot', placeId: 'huichao' },
-                    { time: '16:30', title: '夜宿：品文旅飯店 Check-in', desc: '分配房間、休息一下、享受房內溫泉或 SPA 設施', category: 'hotel', placeId: 'pin_hotel' },
-                    { time: '18:30 - 20:00', title: '【晚餐】初食軒', desc: '礁溪櫻桃鴨全鴨宴（廣式一品鴨五吃）', category: 'food', placeId: 'chushixuan' },
-                    { time: '20:00 ~', title: '自由活動：礁溪市區漫遊', desc: '礁溪市區散步採買、溫泉公園體驗免費泡腳趣', category: 'spot', placeId: 'jiaoxi' }
+                    { time: '06:30 - 07:00', title: '屏東長耘花園集合出發', desc: '06:30 集合、07:00 準時發車（屏東市瑞光路三段），逾時不候喔！', category: 'transport' },
+                    { time: '10:20 - 10:50', title: '雅聞香草植物工廠～香氛體驗', desc: '位於苗栗縣三義鄉，漫步浪漫玫瑰花廊與歐式庭園，品嚐玫瑰霜淇淋。', category: 'spot', placeId: 'yawen' },
+                    { time: '12:00 - 13:15', title: '【午餐】大楊梅鵝莊（龍潭店）', desc: '享用招牌土鵝肉、米苔目與道地客家合菜。', category: 'food', placeId: 'dayangmei_goose' },
+                    { time: '14:30 - 16:00', title: '回巢農場', desc: '美式荒野牧場風情，近距離餵食水豚君、笑笑羊與象龜！', category: 'spot', placeId: 'huichao' },
+                    { time: '16:30', title: '夜宿：品文旅飯店 Check-in', desc: '分配房間與稍作休息，體驗房內獨立美人湯或戶外 SPA 池。', category: 'hotel', placeId: 'pin_hotel' },
+                    { time: '18:30 - 20:00', title: '【晚餐】初食軒～礁溪櫻桃鴨全鴨宴', desc: '品嚐外皮酥脆的廣式一品鴨五吃與招牌櫻桃鴨握壽司。', category: 'food', placeId: 'chushixuan' },
+                    { time: '20:00 以後', title: '自由活動～礁溪市區漫遊泡腳趣', desc: '礁溪市區散步採買伴手禮，到溫泉公園免費泡腳舒緩疲勞。', category: 'spot', placeId: 'jiaoxi' }
                 ]
             },
             {
-                day: 2, date: '12/18 (五)', title: '雲霧森呼吸・太平山蹦蹦車與歡樂外燴',
-                route: '礁溪 ➔ 太平山森林遊樂區 ➔ 冬山',
+                day: 2, date: '12/18 (五)', title: '太平山雲霧森林・冬山外燴歡樂夜',
+                route: '礁溪 ➔ 太平山森林遊樂區 ➔ 宜蘭冬山',
                 items: [
-                    { time: '07:00 - 08:00', title: '飯店早餐', desc: '品文旅享用營養早餐，準備出發上山', category: 'food' },
-                    { time: '08:00 ~', title: '離開品文旅出發', desc: '前往海拔兩千公尺的太平山（記得帶外套！）', category: 'transport' },
-                    { time: '10:30 - 12:30', title: '太平山國家森林遊樂區', desc: '漫步全球最美小徑「見晴懷古步道」或搭乘蹦蹦車', category: 'spot', placeId: 'taipingshan' },
-                    { time: '12:30 - 13:40', title: '【午餐】太平山莊餐廳', desc: '高山山林團體合菜，品嚐清甜高冷時蔬', category: 'food', placeId: 'taiping_food' },
-                    { time: '13:40 - 15:30', title: '蹦蹦車體驗 / 檜木林散步', desc: '註：蹦蹦車每日 07:00 於太平山站開始現場售票', category: 'spot', placeId: 'taipingshan' },
-                    { time: '17:30', title: '夜宿：上河圖渡假會館', desc: '冬山精品渡假會館 Check-in 休憩', category: 'hotel', placeId: 'shanghetu' },
-                    { time: '18:30 - 21:00', title: '【晚餐】冬山・上河圖渡假會館外燴', desc: '享用紅酒燉牛肉、豬肋排、剝皮辣椒雞湯等澎湃外燴（點此看完整菜單）', category: 'food', placeId: 'tiezhilu' }
+                    { time: '07:00 - 08:00', title: '飯店豐盛早餐', desc: '於品文旅飯店享用元氣早餐，記得穿著保暖防風衣物與防滑鞋！', category: 'food' },
+                    { time: '08:00 ~', title: '離開品文旅出發', desc: '準備前往海拔兩千公尺的太平山森林秘境。', category: 'transport' },
+                    { time: '10:30 - 12:30', title: '太平山國家森林遊樂區', desc: '漫步全球最美小徑「見晴懷古步道」或搭乘懷舊黃色蹦蹦車。', category: 'spot', placeId: 'taipingshan' },
+                    { time: '12:30 - 13:40', title: '【午餐】太平山莊餐廳', desc: '享用高山山林團體合菜，品嚐清甜高山高麗菜與暖胃熱湯。', category: 'food', placeId: 'taiping_restaurant' },
+                    { time: '13:40 - 15:30', title: '蹦蹦車體驗 / 檜木林散步', desc: '大口森呼吸！（註：蹦蹦車每日上午 07:00 於太平山站僅現場售票）', category: 'spot', placeId: 'taipingshan' },
+                    { time: '17:30', title: '夜宿：上河圖渡假會館', desc: '抵達宜蘭冬山精品渡假會館，放鬆歇息準備晚間派對。', category: 'hotel', placeId: 'shanghetu' },
+                    { time: '18:30 - 21:00', title: '【晚餐】冬山・上河圖到府外燴聚會', desc: '享用紅酒燉牛肉、燒烤豬肋排、剝皮辣椒雞湯等六大類豐盛外燴菜色！', category: 'food', placeId: 'catering_dinner', actionLabel: '查看完整菜單' }
                 ]
             },
             {
-                day: 3, date: '12/19 (六)', title: '林業歷史・東澳海味與花東縱谷',
-                route: '冬山 ➔ 羅東 ➔ 東澳 ➔ 花蓮和平/光復 ➔ 玉里',
+                day: 3, date: '12/19 (六)', title: '羅東林業風華・東澳海鮮與縱谷之旅',
+                route: '宜蘭冬山 ➔ 羅東 ➔ 東澳 ➔ 花蓮和平/光復 ➔ 玉里',
                 items: [
-                    { time: '07:30 - 08:30', title: '民宿早餐', desc: '上河圖渡假會館享用精緻活力早餐', category: 'food' },
-                    { time: '08:30 ~', title: '離開上河圖渡假會館', desc: '整理行李出發，前往羅東市區', category: 'transport' },
-                    { time: '09:00 - 10:40', title: '羅東林業文化園區', desc: '漫步貯木池環池木棧道、欣賞日式宿舍群與蒸汽火車', category: 'spot', placeId: 'luodong_forest' },
-                    { time: '10:53 - 11:00', title: '羅東火車站', desc: '停靠接駁點', category: 'transport' },
-                    { time: '12:00 - 13:30', title: '【午餐】粉鳥林的一把小雨傘', desc: '享用在地原住民與現撈海鮮特色風味午餐', category: 'food', placeId: 'fenniaolin' },
-                    { time: '14:20 - 17:20', title: '（彈性停留）台泥 DAKA 園區、花蓮光復糖廠', desc: '欣賞和平花水舞秀、品嚐光復糖廠經典月明冰', category: 'spot', placeId: 'daka_guangfu' },
-                    { time: '18:30', title: '夜宿：客亭商旅 Check-in', desc: '玉里市區便利商旅入住', category: 'hotel', placeId: 'keting' },
-                    { time: '18:30 - 20:00', title: '【晚餐】海圓餐廳', desc: '享用在地美味合菜；餐後玉里街道自由散步漫遊', category: 'food', placeId: 'haiyuan' }
+                    { time: '07:30 - 08:30', title: '民宿精緻早餐', desc: '於上河圖渡假會館享用管家準備的活力早餐。', category: 'food' },
+                    { time: '08:30 ~', title: '離開上河圖渡假會館', desc: '整理行李上車，繼續精彩的東部探索。', category: 'transport' },
+                    { time: '09:00 - 10:40', title: '羅東林業文化園區', desc: '沿著環池木棧道欣賞貯木池生態、日式宿舍與復古蒸汽火車。', category: 'spot', placeId: 'luodong_forestry' },
+                    { time: '10:53 - 11:00', title: '羅東火車站', desc: '短暫接駁停留。', category: 'transport' },
+                    { time: '12:00 - 13:30', title: '【午餐】粉鳥林的一把小雨傘', desc: '享用東澳漁港現撈海鮮與在地原住民特色風味午餐。', category: 'food', placeId: 'fenniaolin_umbrella' },
+                    { time: '14:20 - 17:20', title: '（彈性停留）台泥 DAKA 園區・花蓮光復糖廠', desc: '欣賞太陽能「和平花」水舞秀，到糖廠吃冰消暑拍日式木屋。', category: 'spot', placeId: 'daka_sugar' },
+                    { time: '18:30', title: '夜宿：客亭商旅 Check-in', desc: '入住玉里市區便利商旅，放置行李稍作休息。', category: 'hotel', placeId: 'keting' },
+                    { time: '18:30 - 20:00', title: '【晚餐】海圓餐廳 & 玉里街道自由漫遊', desc: '享用玉里在地合菜，餐後自由散步感受東部小鎮夜生活。', category: 'food', placeId: 'haiyuan_restaurant' }
                 ]
             },
             {
-                day: 4, date: '12/20 (日)', title: '太平洋蔚藍海線・桶子雞與平安賦歸',
-                route: '玉里 ➔ 台11線都蘭 ➔ 太麻里 ➔ 大武 ➔ 枋寮 ➔ 屏東',
+                day: 4, date: '12/20 (日)', title: '台11線太平洋海景・招財祈福平安賦歸',
+                route: '花蓮玉里 ➔ 台東都蘭 ➔ 太麻里 ➔ 大武 ➔ 屏東枋寮/屏東市',
                 items: [
-                    { time: '07:00 - 08:00', title: '飯店早餐', desc: '客亭商旅享用早餐', category: 'food' },
-                    { time: '08:00 - 08:45', title: '玉里神社遺址（自由參加）', desc: '探訪古樸石造鳥居與石燈籠遺跡，漫步拍照', category: 'spot', placeId: 'yuli_shrine' },
-                    { time: '09:30 ~', title: '離開客亭商旅，車行台 11 線', desc: '沿途欣賞無敵太平洋海岸絕美風光', category: 'transport' },
-                    { time: '11:00 - 11:30', title: '（彈性停留）熊都蘭文創園區', desc: '3D 立體彩繪牆、寬闊綠地草坪與文創市集', category: 'spot', placeId: 'dulan_park' },
-                    { time: '11:30 - 12:50', title: '【午餐】都蘭桶子雞', desc: '享用招牌柴燒手撕桶子雞、在地野菜與特色合菜', category: 'food', placeId: 'dulan_chicken' },
-                    { time: '14:00 - 14:30', title: '太麻里福興宮（招財貓土地公廟）', desc: '參拜祈福、求發財金、與巨型招財貓拍照打卡', category: 'spot', placeId: 'fuxing_temple' },
-                    { time: '15:10 - 15:40', title: '大武之心南迴驛站', desc: '二樓觀景台眺望太平洋、品嚐台東紅烏龍與採買伴手禮', category: 'spot', placeId: 'dawu_station' },
-                    { time: '17:00 - 18:30', title: '【晚餐】枋新饗樂餐廳', desc: '享用枋寮在地石斑魚風味合菜慶功宴', category: 'food', placeId: 'fangxin' },
-                    { time: '19:30', title: '平安返抵屏東市長耘花園', desc: '帶著滿滿的歡笑與回憶平安回家！（視路況調整）', category: 'transport' }
+                    { time: '07:00 - 08:00', title: '飯店早餐', desc: '於客亭商旅享用早餐，開啟最後一天的絕美海景之旅。', category: 'food' },
+                    { time: '08:00 - 08:45', title: '玉里神社遺址（自由參加）', desc: '探訪日治時期古樸鳥居與石燈籠，登高俯瞰玉里鎮市景。', category: 'spot', placeId: 'yuli_shrine' },
+                    { time: '09:30 ~', title: '離開客亭商旅・車行台 11 線', desc: '沿途欣賞湛藍壯闊的太平洋海岸線風光。', category: 'transport' },
+                    { time: '11:00 - 11:30', title: '（彈性停留）熊都蘭文創園區', desc: '參觀新東糖廠藝術聚落、3D 立體彩繪牆與寬闊綠地草坪。', category: 'spot', placeId: 'dulan_park' },
+                    { time: '11:30 - 12:50', title: '【午餐】都蘭桶子雞', desc: '享用在地招牌柴燒手撕桶子雞、台東野菜與特色合菜。', category: 'food', placeId: 'dulan_chicken' },
+                    { time: '14:00 - 14:30', title: '太麻里福興宮（招財貓土地公廟）', desc: '參拜祈福求財運、與可愛招財貓拍照打卡。', category: 'spot', placeId: 'taimali_fuxing' },
+                    { time: '15:10 - 15:40', title: '大武之心南迴驛站', desc: '南迴最美海岸地標，登上二樓觀景台看海、採買台東伴手禮。', category: 'spot', placeId: 'dawu_station' },
+                    { time: '17:00 - 18:30', title: '【晚餐】枋新饗樂餐廳', desc: '享用枋寮在地石斑魚風味合菜，歡慶旅程圓滿成功！', category: 'food', placeId: 'fangxin_restaurant' },
+                    { time: '19:30', title: '平安返抵屏東市長耘花園', desc: '滿載美好回憶與伴手禮平安回家（實際抵達時間視路況調整）。', category: 'transport' }
                 ]
             }
         ];
 
-        // 3. 旅客住宿分配表資料 (完整收錄 16 組名單)
+        // 3. 旅客住宿分配表資料 (完整 16 組名單)
         const ROOM_DATA = [
-            { no: 1, names: '賴冠佑、余佩樺', d1: '2人房1大床', d2: '景觀雙人房', d3: '2人房1大床' },
-            { no: 2, names: '陳一葳、林泳辰', d1: '2人房1大床', d2: '景觀三人房', d3: '2人房1大床' },
-            { no: 3, names: '林勝忠、蔡美卉', d1: '2人房1大床', d2: '景觀三人房', d3: '2人房1大床' },
-            { no: 4, names: '吳嘉茵、劉書瑋', d1: '2人房1大床', d2: '景觀三人房', d3: '2人房1大床' },
-            { no: 5, names: '胡竣翔、陳映蓉', d1: '2人房1大床', d2: '景觀四人房', d3: '2人房1大床' },
-            { no: 6, names: '李安梓、會丁格', d1: '2人房1大床', d2: '景觀四人房', d3: '2人房1大床' },
-            { no: 7, names: '潘振瑞、阮氏深', d1: '2人房1大床', d2: '景觀五人房', d3: '2人房1大床' },
-            { no: 8, names: '潘霖萍、孫玉齡', d1: '2人房1大床', d2: '景觀五人房', d3: '2人房1大床' },
-            { no: 9, names: '林育朱', d1: '2人房1大床', d2: '景觀雙人房', d3: '2人房1大床' },
-            { no: 10, names: '張懷中', d1: '2人房1大床', d2: '景觀雙人房', d3: '2人房1大床' },
-            { no: 11, names: '葉家偉、陳明倫', d1: '2人房2小床', d2: '景觀四人房', d3: '4人房' },
-            { no: 12, names: '沈子平、陳建中', d1: '2人房2小床', d2: '景觀四人房', d3: '2人房2小床' },
-            { no: 13, names: '羅際輝、高章瑋', d1: '2人房2小床', d2: '景觀四人房', d3: '2人房2小床' },
-            { no: 14, names: '郭國揚、邱桂英、郭侑霖', d1: '3人房', d2: '景觀五人房', d3: '3人房' },
-            { no: 15, names: '李宜峰、王巧珠、李姿穎', d1: '3人房', d2: '景觀豪華行政房', d3: '3人房' },
-            { no: 16, names: '黃信仁、黃靖云、黃薪紘（另含司、領房）', d1: '3人房', d2: '景觀豪華行政房', d3: '3人房' }
+            { no: 1, names: ['賴冠佑', '余佩樺'], d1: '2人房 1大床', d2: '景觀雙人房', d3: '2人房 1大床' },
+            { no: 2, names: ['陳一葳', '林泳辰'], d1: '2人房 1大床', d2: '景觀三人房', d3: '2人房 1大床' },
+            { no: 3, names: ['林勝忠', '蔡美卉'], d1: '2人房 1大床', d2: '景觀三人房', d3: '2人房 1大床' },
+            { no: 4, names: ['吳嘉茵', '劉書瑋'], d1: '2人房 1大床', d2: '景觀三人房', d3: '2人房 1大床' },
+            { no: 5, names: ['胡竣翔', '陳映蓉'], d1: '2人房 1大床', d2: '景觀四人房', d3: '2人房 1大床' },
+            { no: 6, names: ['李安梓', '會丁格'], d1: '2人房 1大床', d2: '景觀四人房', d3: '2人房 1大床' },
+            { no: 7, names: ['潘振瑞', '阮氏深'], d1: '2人房 1大床', d2: '景觀五人房', d3: '2人房 1大床' },
+            { no: 8, names: ['潘霖萍', '孫玉齡'], d1: '2人房 1大床', d2: '景觀五人房', d3: '2人房 1大床' },
+            { no: 9, names: ['林育朱'], d1: '2人房 1大床', d2: '景觀雙人房', d3: '2人房 1大床' },
+            { no: 10, names: ['張懷中'], d1: '2人房 1大床', d2: '景觀雙人房', d3: '2人房 1大床' },
+            { no: 11, names: ['葉家偉', '陳明倫'], d1: '2人房 2小床', d2: '景觀四人房', d3: '4人房' },
+            { no: 12, names: ['沈子平', '陳建中'], d1: '2人房 2小床', d2: '景觀四人房', d3: '2人房 2小床' },
+            { no: 13, names: ['羅際輝', '高章瑋'], d1: '2人房 2小床', d2: '景觀四人房', d3: '2人房 2小床' },
+            { no: 14, names: ['郭國揚', '邱桂英', '郭侑霖'], d1: '3人房', d2: '景觀五人房', d3: '3人房' },
+            { no: 15, names: ['李宜峰', '王巧珠', '李姿穎'], d1: '3人房', d2: '景觀豪華行政房', d3: '3人房' },
+            { no: 16, names: ['黃信仁', '黃靖云', '黃薪紘'],  d1: '3人房', d2: '景觀豪華行政房', d3: '3人房' }
+            
         ];
 
-        // 4. 互動打包清單項目
+        // 4. 互動行李打包清單項目
         const PACKING_ITEMS = [
-            { id: 'p1', text: '身分證、健保卡（太平山入園及醫療備用）' },
-            { id: 'p2', text: '防風防水厚外套、毛衣/刷毛中層（高山溫差大）' },
-            { id: 'p3', text: '毛帽、圍巾、手套、保暖厚襪' },
-            { id: 'p4', text: '防滑好走的運動鞋或健走鞋（見晴步道/林場必備）' },
-            { id: 'p5', text: '泳衣、泳帽（品文旅溫泉 SPA 水療設施使用）' },
-            { id: 'p6', text: '雨傘或輕便雨衣（宜蘭冬季多雨備用）' },
-            { id: 'p7', text: '個人隨身藥品（暈車藥、感冒藥、防蚊液、防曬乳）' },
-            { id: 'p8', text: '多套換洗衣物、個人盥洗用品、大毛巾' },
-            { id: 'p9', text: '手機充電器、行動電源、相機' },
-            { id: 'p10', text: '環保水壺、現金與個人貴重物品' }
+            { id: 'id_card', text: '身分證、健保卡（太平山入園與醫療備用）' },
+            { id: 'coat', text: '防風防水厚外套、毛衣/刷毛衣（洋蔥式穿搭）' },
+            { id: 'warm_acc', text: '毛帽、圍巾、手套、保暖厚襪（高山防寒）' },
+            { id: 'shoes', text: '舒適好走的防滑運動鞋 / 健走鞋' },
+            { id: 'swimwear', text: '泳衣、泳帽（品文旅溫泉 SPA 池使用）' },
+            { id: 'rain', text: '輕便折疊傘或雨衣（冬季宜蘭易有短暫雨）' },
+            { id: 'medicine', text: '個人隨身藥品（暈車藥、感冒藥、腸胃藥）' },
+            { id: 'toiletries', text: '換洗衣物、個人盥洗用品、大毛巾' },
+            { id: 'protection', text: '防蚊液、防曬乳、護唇膏 / 保濕乳液' },
+            { id: 'charger', text: '手機充電器、行動電源、相機與現金' }
         ];
 
-        // 5. 防暈車 17 招資料
+        // 5. 防暈車 17 招
         const MOTION_TIPS = [
-            '轉移注意力，不要一直覺得會暈車',
-            '避免臭味（引擎汽油味、煙味、魚腥味）',
-            '禁止吸菸，並遠離香菸味',
-            '避免飲食過量',
-            '保持空氣清新',
-            '避免飲酒過度',
-            '出發前保持睡眠充足',
-            '乘車時盡量固定頭部',
-            '容易暈車者可盡量坐在前座',
-            '勿在顛簸的車上或船上閱讀',
-            '到通風的地方透氣',
-            '注視遠方固定物體，有助平衡感覺系統',
-            '必要時提前服用暈車藥',
-            '可食用薑粉膠囊舒緩',
-            '吃點橄欖或檸檬片',
-            '吃蘇打餅乾幫助吸收胃液',
-            '喝些可樂或其他碳酸飲料'
+            '1. 轉移注意力，不要一直想著會暈車',
+            '2. 避免臭味（引擎汽油味、煙味、魚腥味）',
+            '3. 禁止吸菸並遠離香菸',
+            '4. 避免飲食過量',
+            '5. 保持空氣清新流通',
+            '6. 避免飲酒過度',
+            '7. 出發前保持睡眠充足',
+            '8. 乘車時盡量固定頭部減少晃動',
+            '9. 易暈車者可盡量坐在前座',
+            '10. 切勿在顛簸的車上閱讀或緊盯手機',
+            '11. 休息時到通風處透氣放鬆',
+            '12. 注視遠方固定物體，有助平衡感覺系統',
+            '13. 出發前 30 分鐘依指示服用暈車藥',
+            '14. 可嘗試食用薑粉膠囊舒緩不適',
+            '15. 吃點橄欖、蜜餞或檸檬',
+            '16. 吃蘇打餅乾幫助吸附多餘胃液',
+            '17. 適量喝些可樂或其他碳酸飲料'
         ];
 
-        // 狀態管理
+        // 狀態變數
         let currentMainTab = 'itinerary';
         let currentDay = 1;
         let currentGuideFilter = 'all';
+        let checkedItems = {};
 
-        // ==================== 初始化 ====================
-        document.addEventListener('DOMContentLoaded', () => {
-            switchMainTab('itinerary');
-            renderDaySelector();
-            renderItinerary(1);
-            renderGuideGrid();
-            renderRoomTable();
-            renderPackingChecklist();
-            renderMotionTips();
-            lucide.createIcons();
-        });
+        // 安全讀取 localStorage
+        function loadChecklistState() {
+            try {
+                const saved = localStorage.getItem('hfx_2026_packing');
+                if (saved) checkedItems = JSON.parse(saved);
+            } catch (e) {
+                checkedItems = {};
+            }
+        }
 
-        // ==================== 主分頁切換 ====================
+        function saveChecklistState() {
+            try {
+                localStorage.setItem('hfx_2026_packing', JSON.stringify(checkedItems));
+            } catch (e) {
+                // 忽略 iframe 儲存限制
+            }
+        }
+
+        // ==================== 主分頁切換邏輯 ====================
         function switchMainTab(tabName) {
             currentMainTab = tabName;
-            // 隱藏所有分頁，顯示目標分頁
-            document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
-            const target = document.getElementById(`tab-${tabName}`);
-            if (target) target.classList.remove('hidden');
+
+            // 隱藏所有分頁區塊並顯示目標區塊
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            const activeSec = document.getElementById(`tab-${tabName}`);
+            if (activeSec) activeSec.classList.remove('hidden');
 
             // 更新桌面導覽列樣式
             document.querySelectorAll('.nav-btn').forEach(btn => {
-                if (btn.dataset.tab === tabName) {
-                    btn.className = 'nav-btn px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-brand-olive text-white shadow-sm';
-                } else {
-                    btn.className = 'nav-btn px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition text-stone-600 hover:bg-brand-cream hover:text-brand-oliveDark';
-                }
+                const isActive = btn.dataset.tab === tabName;
+                btn.className = isActive
+                    ? 'nav-btn px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-brand-olive text-white shadow-sm'
+                    : 'nav-btn px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition text-stone-600 hover:bg-brand-cream/70 hover:text-brand-oliveDark';
             });
 
             // 更新手機底部導覽列樣式
             document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
-                if (btn.dataset.tab === tabName) {
-                    btn.className = 'mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition text-brand-tangerine bg-brand-cream/80';
-                } else {
-                    btn.className = 'mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition text-stone-500 hover:text-stone-800';
-                }
+                const isActive = btn.dataset.tab === tabName;
+                btn.className = isActive
+                    ? 'mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition bg-brand-cream text-brand-tangerine'
+                    : 'mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition text-stone-500 hover:text-stone-800';
             });
 
-            // 切換後捲回內容頂端 (避免手機長頁面停在底部)
-            if (window.scrollY > 220) {
-                window.scrollTo({ top: 180, behavior: 'smooth' });
-            }
-            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // ==================== 行程表渲染邏輯 ====================
+        // ==================== 分頁 1：渲染行程時間軸 ====================
         function renderDaySelector() {
             const container = document.getElementById('day-selector');
             container.innerHTML = ITINERARY_DATA.map(d => {
                 const isActive = d.day === currentDay;
                 return `
-                    <button onclick="selectDay(${d.day})" class="shrink-0 px-4 py-2.5 rounded-2xl font-bold text-sm transition flex items-center gap-2 border ${
+                    <button onclick="selectDay(${d.day})" class="shrink-0 px-4 py-2.5 rounded-2xl font-bold text-sm transition flex flex-col items-center min-w-[104px] border ${
                         isActive
-                        ? 'bg-brand-olive text-white border-brand-olive shadow-md scale-[1.02]'
-                        : 'bg-white text-stone-600 border-stone-200 hover:border-brand-olive/50 hover:bg-brand-cream/40'
+                            ? 'bg-brand-olive text-white border-brand-olive shadow-md scale-[1.02]'
+                            : 'bg-white text-stone-600 border-stone-200 hover:border-brand-orange/50 hover:bg-brand-cream/40'
                     }">
-                        <span class="px-1.5 py-0.5 rounded-md text-xs ${isActive ? 'bg-white/20 text-white' : 'bg-brand-cream text-brand-oliveDark'}">Day ${d.day}</span>
+                        <span class="text-[11px] ${isActive ? 'text-brand-cream' : 'text-stone-400'}">Day ${d.day}</span>
                         <span>${d.date}</span>
                     </button>
                 `;
@@ -798,120 +827,139 @@
         function selectDay(dayNum) {
             currentDay = dayNum;
             renderDaySelector();
-            renderItinerary(dayNum);
-            lucide.createIcons();
+            renderTimeline();
         }
 
-        function getCategoryStyle(category) {
-            switch(category) {
-                case 'spot': return { dot: 'bg-brand-olive', badgeBg: 'bg-brand-olive/10 text-brand-oliveDark', icon: 'camera', label: '景點體驗' };
-                case 'food': return { dot: 'bg-brand-tangerine', badgeBg: 'bg-brand-tangerine/10 text-brand-tangerine', icon: 'utensils', label: '美食饗宴' };
-                case 'hotel': return { dot: 'bg-brand-teal', badgeBg: 'bg-brand-teal/15 text-brand-tealDark', icon: 'bed-double', label: '精選住宿' };
-                default: return { dot: 'bg-brand-orange', badgeBg: 'bg-brand-orange/15 text-brand-orange', icon: 'bus', label: '交通移動' };
-            }
-        }
+        function renderTimeline() {
+            const dayObj = ITINERARY_DATA.find(d => d.day === currentDay);
+            if (!dayObj) return;
 
-        function renderItinerary(dayNum) {
-            const dayData = ITINERARY_DATA.find(d => d.day === dayNum);
-            if (!dayData) return;
-
-            // 渲染當日摘要
+            // 當日摘要卡片
             document.getElementById('day-header-card').innerHTML = `
                 <div>
-                    <div class="text-xs font-bold text-brand-olive uppercase tracking-wider">DAY ${dayData.day}・${dayData.date}</div>
-                    <h3 class="text-lg md:text-xl font-black text-stone-900 mt-0.5">${dayData.title}</h3>
+                    <div class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-tangerine bg-brand-cream px-2.5 py-0.5 rounded-full mb-1">
+                        Day ${dayObj.day}・${dayObj.date}
+                    </div>
+                    <h3 class="text-lg md:text-xl font-black text-stone-900">${dayObj.title}</h3>
                 </div>
-                <div class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-600 bg-brand-creamSoft border border-stone-200 px-3 py-1.5 rounded-xl self-start sm:self-center">
-                    <i data-lucide="route" class="w-4 h-4 text-brand-orange shrink-0"></i>
-                    <span>${dayData.route}</span>
+                <div class="text-xs md:text-sm font-medium text-brand-oliveDark bg-brand-olive/10 px-3 py-1.5 rounded-xl flex items-center gap-1.5 self-start sm:self-center">
+                    <i data-lucide="route" class="w-4 h-4 shrink-0"></i>
+                    <span>${dayObj.route}</span>
                 </div>
             `;
 
-            // 渲染時間軸項目
-            const timeline = document.getElementById('timeline-container');
-            timeline.innerHTML = dayData.items.map(item => {
-                const style = getCategoryStyle(item.category);
+            // 類型色彩與圖示對應 (運用指定五色)
+            const styleMap = {
+                spot: { dot: 'bg-brand-olive', border: 'border-l-brand-olive', badge: 'bg-brand-olive/10 text-brand-oliveDark', icon: 'mountain-snow', label: '景點體驗' },
+                food: { dot: 'bg-brand-tangerine', border: 'border-l-brand-tangerine', badge: 'bg-brand-orange/15 text-brand-tangerine', icon: 'utensils', label: '在地美食' },
+                hotel: { dot: 'bg-brand-teal', border: 'border-l-brand-teal', badge: 'bg-brand-teal/15 text-brand-tealDark', icon: 'bed-double', label: '精選住宿' },
+                transport: { dot: 'bg-stone-400', border: 'border-l-stone-300', badge: 'bg-stone-100 text-stone-600', icon: 'bus', label: '集合 / 車程' }
+            };
+
+            const timelineEl = document.getElementById('timeline-container');
+            timelineEl.innerHTML = dayObj.items.map(item => {
+                const st = styleMap[item.category] || styleMap.transport;
                 const hasDetail = Boolean(item.placeId && PLACES_DATA[item.placeId]);
+                const actionText = item.actionLabel || '查看特色與必體驗';
 
                 return `
-                    <div class="relative pl-4 sm:pl-6 group">
+                    <div class="relative pl-5 sm:pl-6">
                         <!-- 時間軸圓點 -->
-                        <div class="absolute -left-[7px] sm:-left-[7px] top-5 w-3.5 h-3.5 rounded-full ${style.dot} ring-4 ring-brand-creamSoft transition-transform group-hover:scale-125"></div>
+                        <span class="absolute -left-[7px] sm:-left-[7px] top-5 w-3.5 h-3.5 rounded-full ${st.dot} ring-4 ring-brand-creamSoft"></span>
 
                         <!-- 行程卡片 -->
                         <div ${hasDetail ? `onclick="openDetailModal('${item.placeId}')"` : ''}
-                             class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-card transition ${
-                                 hasDetail ? 'cursor-pointer hover:border-brand-orange/60 hover:shadow-md active:scale-[0.99]' : ''
-                             }">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="inline-flex items-center gap-1 font-bold text-xs md:text-sm text-brand-tangerine bg-brand-cream px-2.5 py-1 rounded-lg">
-                                        <i data-lucide="clock" class="w-3.5 h-3.5"></i> ${item.time}
+                            class="bg-white rounded-2xl p-4 border border-stone-200/80 border-l-4 ${st.border} shadow-card transition ${
+                                hasDetail ? 'cursor-pointer hover:shadow-md hover:-translate-y-0.5 active:scale-[0.99]' : ''
+                            }">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                <span class="inline-flex items-center gap-1.5 text-xs font-black text-stone-700 bg-brand-cream/80 px-2.5 py-1 rounded-lg">
+                                    <i data-lucide="clock" class="w-3.5 h-3.5 text-brand-orange"></i>
+                                    ${item.time}
+                                </span>
+                                <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${st.badge}">
+                                    <i data-lucide="${st.icon}" class="w-3 h-3"></i>
+                                    ${st.label}
+                                </span>
+                            </div>
+
+                            <h4 class="font-bold text-base md:text-lg text-stone-900">${item.title}</h4>
+                            <p class="text-sm text-stone-600 mt-1 leading-relaxed">${item.desc}</p>
+
+                            ${hasDetail ? `
+                                <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between text-xs font-bold text-brand-oliveDark">
+                                    <span class="flex items-center gap-1 text-brand-tangerine">
+                                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> ${actionText}
                                     </span>
-                                    <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg ${style.badgeBg}">
-                                        <i data-lucide="${style.icon}" class="w-3.5 h-3.5"></i> ${style.label}
+                                    <span class="inline-flex items-center gap-0.5 text-stone-400">
+                                        點選展開 <i data-lucide="chevron-right" class="w-4 h-4"></i>
                                     </span>
                                 </div>
-                                ${hasDetail ? `
-                                    <span class="inline-flex items-center gap-1 text-xs font-bold text-brand-oliveDark group-hover:text-brand-tangerine transition self-start sm:self-center">
-                                        查看特色與必體驗 <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
-                                    </span>
-                                ` : ''}
-                            </div>
-                            <h4 class="text-base md:text-lg font-bold text-stone-900 mt-2.5">${item.title}</h4>
-                            <p class="text-sm text-stone-600 mt-1 leading-relaxed">${item.desc}</p>
+                            ` : ''}
                         </div>
                     </div>
                 `;
             }).join('');
-        }
 
-        // ==================== 景點/美食/住宿導覽渲染 ====================
-        function filterGuide(type) {
-            currentGuideFilter = type;
-            renderGuideGrid();
             lucide.createIcons();
         }
 
-        function renderGuideGrid() {
-            // 更新篩選按鈕狀態
+        // ==================== 分頁 2：景點・美食・住宿導覽 ====================
+        function filterGuide(type) {
+            currentGuideFilter = type;
+
+            // 更新按鈕樣式
             document.querySelectorAll('.guide-filter-btn').forEach(btn => {
-                const isSelected = btn.dataset.filter === currentGuideFilter;
-                btn.className = isSelected
-                    ? 'guide-filter-btn px-4 py-2 rounded-xl text-xs font-bold transition bg-brand-olive text-white shadow-sm'
+                const isActive = btn.dataset.filter === type;
+                btn.className = isActive
+                    ? 'guide-filter-btn px-4 py-2 rounded-xl text-xs font-bold transition bg-brand-orange text-white shadow-sm'
                     : 'guide-filter-btn px-4 py-2 rounded-xl text-xs font-bold transition bg-brand-creamSoft text-stone-600 border border-stone-200 hover:bg-brand-cream';
             });
 
-            const list = Object.values(PLACES_DATA).filter(p => currentGuideFilter === 'all' || p.type === currentGuideFilter);
-            const grid = document.getElementById('guide-grid');
-
-            grid.innerHTML = list.map(place => {
-                const style = getCategoryStyle(place.type);
-                return `
-                    <div onclick="openDetailModal('${place.id}')" class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-card hover:shadow-md hover:border-brand-orange/60 transition cursor-pointer flex flex-col justify-between group active:scale-[0.99]">
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-3">
-                                <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg ${style.badgeBg}">
-                                    <i data-lucide="${style.icon}" class="w-3.5 h-3.5"></i> ${style.label}
-                                </span>
-                                <span class="text-xs font-bold text-stone-400">${place.day}</span>
-                            </div>
-                            <h3 class="text-lg font-black text-stone-900 group-hover:text-brand-tangerine transition">${place.name}</h3>
-                            <p class="text-xs text-stone-500 mt-1 flex items-center gap-1">
-                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-olive"></i> ${place.location}
-                            </p>
-                            <p class="text-sm text-stone-600 mt-3 line-clamp-3 leading-relaxed">${place.desc}</p>
-                        </div>
-                        <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs font-bold text-brand-oliveDark group-hover:text-brand-tangerine">
-                            <span>點選看「必體驗亮點」</span>
-                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+            renderGuideGrid();
         }
 
-        // ==================== 旅客住宿分配表渲染 (支援即時搜尋) ====================
+        function renderGuideGrid() {
+            const items = Object.values(PLACES_DATA).filter(p => currentGuideFilter === 'all' || p.type === currentGuideFilter);
+
+            const badgeStyles = {
+                spot: { bg: 'bg-brand-olive', light: 'bg-brand-olive/10 text-brand-oliveDark', text: '旅遊景點', icon: 'mountain-snow' },
+                food: { bg: 'bg-brand-tangerine', light: 'bg-brand-orange/15 text-brand-tangerine', text: '餐食饗宴', icon: 'utensils' },
+                hotel: { bg: 'bg-brand-teal', light: 'bg-brand-teal/15 text-brand-tealDark', text: '精選住宿', icon: 'bed-double' }
+            };
+
+            document.getElementById('guide-grid').innerHTML = items.map(p => {
+                const st = badgeStyles[p.type];
+                return `
+                    <article onclick="openDetailModal('${p.id}')" class="bg-white rounded-2xl overflow-hidden border border-stone-200/80 shadow-card hover:shadow-md hover:-translate-y-1 transition cursor-pointer flex flex-col">
+                        <div class="h-2 ${st.bg}"></div>
+                        <div class="p-4 flex-1 flex flex-col">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${st.light}">
+                                    <i data-lucide="${st.icon}" class="w-3 h-3"></i> ${st.text}
+                                </span>
+                                <span class="text-[11px] font-bold text-stone-400">${p.day}</span>
+                            </div>
+                            <h3 class="font-black text-lg text-stone-900">${p.name}</h3>
+                            <p class="text-xs text-stone-500 flex items-center gap-1 mt-0.5 mb-2.5">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-orange shrink-0"></i> ${p.location}
+                            </p>
+                            <p class="text-sm text-stone-600 line-clamp-3 leading-relaxed flex-1">${p.desc}</p>
+                            <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs font-bold text-brand-oliveDark">
+                                <span class="flex items-center gap-1">
+                                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-brand-orange"></i> ${p.menu ? '看完整菜單與亮點' : '看必體驗亮點'}
+                                </span>
+                                <i data-lucide="arrow-up-right" class="w-4 h-4 text-stone-400"></i>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // ==================== 分頁 3：旅客住宿分配表 ====================
         function clearRoomSearch() {
             document.getElementById('room-search').value = '';
             renderRoomTable();
@@ -920,53 +968,61 @@
         function renderRoomTable() {
             const keyword = (document.getElementById('room-search').value || '').trim();
             const clearBtn = document.getElementById('clear-search-btn');
-            clearBtn.classList.toggle('hidden', keyword.length === 0);
+            if (keyword) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
 
-            const filtered = ROOM_DATA.filter(r =>
-                r.names.includes(keyword) || String(r.no) === keyword
-            );
+            const filtered = ROOM_DATA.filter(r => {
+                if (!keyword) return true;
+                return r.names.some(n => n.includes(keyword)) || String(r.no) === keyword || (r.note && r.note.includes(keyword));
+            });
 
             const container = document.getElementById('room-list-container');
 
             if (filtered.length === 0) {
                 container.innerHTML = `
-                    <div class="bg-white rounded-2xl p-10 text-center border border-stone-200 text-stone-500">
+                    <div class="bg-white rounded-2xl p-8 text-center border border-stone-200 text-stone-500">
                         <i data-lucide="search-x" class="w-10 h-10 mx-auto text-stone-300 mb-2"></i>
-                        <p class="font-bold">找不到包含「${keyword}」的旅客名單</p>
-                        <p class="text-xs mt-1">請確認姓名是否正確，或清除搜尋條件查看全部名單。</p>
+                        <p class="font-bold text-stone-700">找不到符合「${keyword}」的旅客資料</p>
+                        <p class="text-xs mt-1">請確認姓名是否正確，或清除搜尋框查看完整名單。</p>
                     </div>
                 `;
                 lucide.createIcons();
                 return;
             }
 
-            // 高亮關鍵字輔助函式
-            const highlight = (text) => {
-                if (!keyword) return text;
-                return text.replaceAll(keyword, `<mark class="bg-brand-cream text-brand-tangerine font-black px-0.5 rounded">${keyword}</mark>`);
+            // 標記搜尋關鍵字與鑰匙保管者
+            const formatNames = (names, note) => {
+                const listHtml = names.map((name, idx) => {
+                    const isMatch = keyword && name.includes(keyword);
+                    const highlight = isMatch ? 'bg-brand-orange text-white px-1.5 py-0.5 rounded-md' : '';
+                    const keyBadge = idx === 0 ? `<span title="鑰匙保管者" class="inline-flex items-center text-[10px] bg-brand-cream text-brand-tangerine font-bold px-1.5 py-0.5 rounded ml-1">🔑 鑰匙</span>` : '';
+                    return `<span class="inline-flex items-center font-bold text-stone-900 ${highlight}">${name}</span>${keyBadge}`;
+                }).join('<span class="text-stone-300 mx-1">、</span>');
+                const noteBadge = note ? `<span class="inline-block ml-1.5 text-[11px] bg-brand-olive/15 text-brand-oliveDark font-bold px-2 py-0.5 rounded-full">${note}</span>` : '';
+                return listHtml + noteBadge;
             };
 
-            // 同時渲染：桌面版表格 (md:block) + 手機版精美卡片 (md:hidden)
+            // 桌面版表格
             const desktopTable = `
                 <div class="hidden md:block bg-white rounded-2xl border border-stone-200/80 shadow-soft overflow-hidden">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="bg-brand-olive text-white text-sm">
-                                <th class="py-3.5 px-4 font-bold w-16 text-center">編號</th>
-                                <th class="py-3.5 px-4 font-bold">旅客姓名（第一位為鑰匙保管者）</th>
-                                <th class="py-3.5 px-4 font-bold">12/17 品文旅</th>
-                                <th class="py-3.5 px-4 font-bold">12/18 上河圖</th>
-                                <th class="py-3.5 px-4 font-bold">12/19 客亭商旅</th>
+                            <tr class="bg-brand-olive text-white text-xs uppercase tracking-wider">
+                                <th class="py-3.5 px-4 w-16 text-center">組別</th>
+                                <th class="py-3.5 px-4">旅客姓名（第一位為鑰匙保管者）</th>
+                                <th class="py-3.5 px-4">12/17 品文旅飯店</th>
+                                <th class="py-3.5 px-4">12/18 上河圖渡假會館</th>
+                                <th class="py-3.5 px-4">12/19 客亭商旅</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-stone-100 text-sm">
-                            ${filtered.map((r, idx) => `
-                                <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-brand-creamSoft/60'} hover:bg-brand-cream/40 transition">
-                                    <td class="py-3.5 px-4 text-center font-bold text-brand-oliveDark">${r.no}</td>
-                                    <td class="py-3.5 px-4 font-bold text-stone-900">${highlight(r.names)}</td>
-                                    <td class="py-3.5 px-4 text-stone-700"><span class="bg-brand-teal/10 text-brand-tealDark px-2.5 py-1 rounded-lg text-xs font-bold">${r.d1}</span></td>
-                                    <td class="py-3.5 px-4 text-stone-700"><span class="bg-brand-olive/10 text-brand-oliveDark px-2.5 py-1 rounded-lg text-xs font-bold">${r.d2}</span></td>
-                                    <td class="py-3.5 px-4 text-stone-700"><span class="bg-brand-orange/10 text-brand-tangerine px-2.5 py-1 rounded-lg text-xs font-bold">${r.d3}</span></td>
+                            ${filtered.map((r, i) => `
+                                <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-brand-creamSoft/60'} hover:bg-brand-cream/40 transition">
+                                    <td class="py-3.5 px-4 text-center font-black text-brand-olive">${r.no}</td>
+                                    <td class="py-3.5 px-4">${formatNames(r.names, r.note)}</td>
+                                    <td class="py-3.5 px-4"><span class="inline-block bg-brand-teal/10 text-brand-tealDark font-bold text-xs px-2.5 py-1 rounded-lg">${r.d1}</span></td>
+                                    <td class="py-3.5 px-4"><span class="inline-block bg-brand-olive/10 text-brand-oliveDark font-bold text-xs px-2.5 py-1 rounded-lg">${r.d2}</span></td>
+                                    <td class="py-3.5 px-4"><span class="inline-block bg-brand-orange/10 text-brand-tangerine font-bold text-xs px-2.5 py-1 rounded-lg">${r.d3}</span></td>
                                 </tr>
                             `).join('')}
                         </tbody>
@@ -974,29 +1030,29 @@
                 </div>
             `;
 
+            // 手機版卡片清單
             const mobileCards = `
                 <div class="md:hidden space-y-3">
                     ${filtered.map(r => `
-                        <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-card">
-                            <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-stone-100">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-7 h-7 rounded-full bg-brand-olive text-white text-xs font-black flex items-center justify-center shrink-0">${r.no}</span>
-                                    <span class="font-black text-base text-stone-900">${highlight(r.names)}</span>
+                        <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-card space-y-3">
+                            <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-stone-100">
+                                <div class="flex flex-wrap items-center gap-y-1 text-sm leading-relaxed">
+                                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-olive text-white text-xs font-black mr-2 shrink-0">${r.no}</span>
+                                    ${formatNames(r.names, r.note)}
                                 </div>
-                                <span class="text-[11px] font-bold text-stone-400 shrink-0">首位管鑰匙</span>
                             </div>
                             <div class="grid grid-cols-3 gap-2 text-center">
                                 <div class="bg-brand-teal/10 rounded-xl p-2">
-                                    <div class="text-[10px] font-bold text-brand-tealDark">12/17 品文旅</div>
-                                    <div class="text-xs font-bold text-stone-800 mt-0.5">${r.d1}</div>
+                                    <div class="text-[10px] font-bold text-stone-500">12/17 品文旅</div>
+                                    <div class="text-xs font-bold text-brand-tealDark mt-0.5">${r.d1}</div>
                                 </div>
                                 <div class="bg-brand-olive/10 rounded-xl p-2">
-                                    <div class="text-[10px] font-bold text-brand-oliveDark">12/18 上河圖</div>
-                                    <div class="text-xs font-bold text-stone-800 mt-0.5">${r.d2}</div>
+                                    <div class="text-[10px] font-bold text-stone-500">12/18 上河圖</div>
+                                    <div class="text-xs font-bold text-brand-oliveDark mt-0.5">${r.d2}</div>
                                 </div>
                                 <div class="bg-brand-orange/10 rounded-xl p-2">
-                                    <div class="text-[10px] font-bold text-brand-tangerine">12/19 客亭</div>
-                                    <div class="text-xs font-bold text-stone-800 mt-0.5">${r.d3}</div>
+                                    <div class="text-[10px] font-bold text-stone-500">12/19 客亭</div>
+                                    <div class="text-xs font-bold text-brand-tangerine mt-0.5">${r.d3}</div>
                                 </div>
                             </div>
                         </div>
@@ -1008,66 +1064,51 @@
             lucide.createIcons();
         }
 
-        // ==================== 互動打包清單 (localStorage 儲存) ====================
-        function getSavedChecklist() {
-            try {
-                return JSON.parse(localStorage.getItem('hf_yilan_2026_checklist') || '{}');
-            } catch (e) {
-                return {};
-            }
-        }
-
-        function togglePackingItem(id) {
-            const saved = getSavedChecklist();
-            saved[id] = !saved[id];
-            try {
-                localStorage.setItem('hf_yilan_2026_checklist', JSON.stringify(saved));
-            } catch (e) {}
-            renderPackingChecklist();
-        }
-
-        function resetChecklist() {
-            try {
-                localStorage.removeItem('hf_yilan_2026_checklist');
-            } catch (e) {}
-            renderPackingChecklist();
-        }
-
+        // ==================== 分頁 4：互動打包清單與摺疊選單 ====================
         function renderPackingChecklist() {
-            const saved = getSavedChecklist();
-            let checkedCount = 0;
             const container = document.getElementById('packing-checklist');
+            let doneCount = 0;
 
             container.innerHTML = PACKING_ITEMS.map(item => {
-                const isChecked = Boolean(saved[item.id]);
-                if (isChecked) checkedCount++;
+                const isChecked = Boolean(checkedItems[item.id]);
+                if (isChecked) doneCount++;
+
                 return `
-                    <label onclick="togglePackingItem('${item.id}')" class="flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition select-none ${
+                    <label onclick="toggleCheckItem('${item.id}')" class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition select-none ${
                         isChecked
-                        ? 'bg-brand-teal/10 border-brand-teal/40 text-stone-500'
-                        : 'bg-brand-creamSoft/60 border-stone-200 hover:border-brand-orange/50 text-stone-800'
+                            ? 'bg-brand-teal/10 border-brand-teal/40 text-stone-400'
+                            : 'bg-brand-creamSoft/60 border-stone-200 hover:border-brand-orange/50 text-stone-800'
                     }">
-                        <div class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 transition ${
-                            isChecked ? 'bg-brand-teal text-white' : 'bg-white border-2 border-stone-300'
+                        <span class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 border transition ${
+                            isChecked ? 'bg-brand-teal border-brand-teal text-white' : 'bg-white border-stone-300'
                         }">
-                            ${isChecked ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
-                        </div>
+                            ${isChecked ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                        </span>
                         <span class="text-sm font-medium ${isChecked ? 'line-through' : ''}">${item.text}</span>
                     </label>
                 `;
             }).join('');
 
-            document.getElementById('checklist-progress').textContent = `已完成 ${checkedCount} / ${PACKING_ITEMS.length}`;
+            document.getElementById('checklist-progress').textContent = `已完成 ${doneCount} / ${PACKING_ITEMS.length}`;
             lucide.createIcons();
         }
 
-        // ==================== 防暈車 17 招與摺疊手風琴 ====================
+        function toggleCheckItem(id) {
+            checkedItems[id] = !checkedItems[id];
+            saveChecklistState();
+            renderPackingChecklist();
+        }
+
+        function resetChecklist() {
+            checkedItems = {};
+            saveChecklistState();
+            renderPackingChecklist();
+        }
+
         function renderMotionTips() {
-            const container = document.getElementById('motion-tips-grid');
-            container.innerHTML = MOTION_TIPS.map((tip, index) => `
-                <div class="flex items-center gap-2.5 bg-brand-creamSoft border border-stone-200/70 rounded-xl p-2.5">
-                    <span class="w-6 h-6 rounded-full bg-brand-teal/15 text-brand-tealDark text-xs font-black flex items-center justify-center shrink-0">${index + 1}</span>
-                    <span class="text-stone-700 font-medium">${tip}</span>
+            document.getElementById('motion-tips-grid').innerHTML = MOTION_TIPS.map(tip => `
+                <div class="bg-brand-creamSoft border border-brand-olive/15 rounded-xl px-3.5 py-2.5 text-stone-700 font-medium">
+                    ${tip}
                 </div>
             `).join('');
         }
@@ -1075,46 +1116,47 @@
         function toggleAccordion(id) {
             const content = document.getElementById(id);
             const icon = document.getElementById(`icon-${id}`);
+            if (!content) return;
             const isHidden = content.classList.contains('hidden');
             content.classList.toggle('hidden');
-            icon.classList.toggle('rotate-180', isHidden);
+            if (icon) {
+                icon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+            }
         }
 
         // ==================== 詳細介紹彈窗 (Modal) ====================
         function openDetailModal(placeId) {
-            const place = PLACES_DATA[placeId];
-            if (!place) return;
+            const data = PLACES_DATA[placeId];
+            if (!data) return;
 
-            const modal = document.getElementById('detail-modal');
-            const header = document.getElementById('modal-header');
-            const badge = document.getElementById('modal-badge');
+            const headerConfig = {
+                spot: { cls: 'bg-gradient-to-r from-brand-olive to-brand-oliveDark', badge: '旅遊景點介紹' },
+                food: { cls: 'bg-gradient-to-r from-brand-orange to-brand-tangerine', badge: '在地餐食體驗' },
+                hotel: { cls: 'bg-gradient-to-r from-brand-tealDark to-brand-teal', badge: '精選住宿特色' }
+            };
+            const cfg = headerConfig[data.type] || headerConfig.spot;
 
-            // 依類別設定彈窗頂部主題色
-            if (place.type === 'spot') {
-                header.className = 'px-6 py-5 text-white relative shrink-0 bg-gradient-to-r from-brand-olive to-brand-oliveDark';
-                badge.textContent = `旅遊景點・${place.day}`;
-            } else if (place.type === 'food') {
-                header.className = 'px-6 py-5 text-white relative shrink-0 bg-gradient-to-r from-brand-orange to-brand-tangerine';
-                badge.textContent = `餐食饗宴・${place.day}`;
-            } else {
-                header.className = 'px-6 py-5 text-white relative shrink-0 bg-gradient-to-r from-brand-tealDark to-brand-teal';
-                badge.textContent = `精選住宿・${place.day}`;
-            }
+            const modalHeader = document.getElementById('modal-header');
+            modalHeader.className = `px-6 py-5 text-white relative shrink-0 ${cfg.cls}`;
 
-            document.getElementById('modal-title').textContent = place.name;
-            document.getElementById('modal-location').innerHTML = `<i data-lucide="map-pin" class="w-3.5 h-3.5"></i> ${place.location}`;
-            document.getElementById('modal-desc').textContent = place.desc;
-            document.getElementById('modal-mustdo').textContent = place.mustDo;
+            document.getElementById('modal-badge').textContent = `${cfg.badge}・${data.day}`;
+            document.getElementById('modal-title').textContent = data.name;
+            document.getElementById('modal-location').innerHTML = `<i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i> ${data.location}`;
+            document.getElementById('modal-desc').textContent = data.desc;
+            document.getElementById('modal-mustdo').textContent = data.mustDo;
 
-            // 渲染專屬菜單 (若有)
+            // 專屬菜單渲染
             const menuBox = document.getElementById('modal-menu-box');
             const menuList = document.getElementById('modal-menu-list');
-            if (place.menu && place.menu.length > 0) {
-                menuList.innerHTML = place.menu.map(group => `
+            if (data.menu && data.menu.length > 0) {
+                menuList.innerHTML = data.menu.map(group => `
                     <div class="bg-brand-creamSoft border border-brand-olive/20 rounded-xl p-3">
-                        <div class="inline-block text-xs font-black text-brand-oliveDark bg-brand-olive/10 px-2 py-0.5 rounded-md mb-1.5">${group.category}</div>
-                        <ul class="space-y-1 text-xs md:text-sm text-stone-700 font-medium">
-                            ${group.items.map(dish => `<li class="flex items-start gap-1.5"><span class="text-brand-orange font-bold">•</span><span>${dish}</span></li>`).join('')}
+                        <div class="text-xs font-black text-brand-oliveDark mb-1.5 flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-brand-orange"></span>
+                            ${group.category}
+                        </div>
+                        <ul class="space-y-1 text-xs text-stone-700 font-medium">
+                            ${group.items.map(dish => `<li>• ${dish}</li>`).join('')}
                         </ul>
                     </div>
                 `).join('');
@@ -1123,32 +1165,50 @@
                 menuBox.classList.add('hidden');
             }
 
+            // 備註區塊
             const noteBox = document.getElementById('modal-note-box');
-            if (place.note) {
-                document.getElementById('modal-note').textContent = place.note;
+            if (data.note) {
+                document.getElementById('modal-note').textContent = data.note;
                 noteBox.classList.remove('hidden');
             } else {
                 noteBox.classList.add('hidden');
             }
 
-            document.getElementById('modal-map-link').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.mapQuery || place.name)}`;
+            // Google 地圖導航連結
+            document.getElementById('modal-map-link').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(data.mapQuery || data.name)}`;
 
+            const modal = document.getElementById('detail-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             document.body.style.overflow = 'hidden';
+
             lucide.createIcons();
         }
 
-        function closeDetailModal() {
+        function closeDetailModal(event) {
+            if (event && event.target !== event.currentTarget) return;
             const modal = document.getElementById('detail-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
             document.body.style.overflow = '';
         }
 
-        // 支援按 ESC 鍵關閉彈窗
+        // ESC 鍵關閉彈窗
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') closeDetailModal();
+        });
+
+        // ==================== 初始化網站 ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadChecklistState();
+            switchMainTab('itinerary');
+            renderDaySelector();
+            renderTimeline();
+            filterGuide('all');
+            renderRoomTable();
+            renderPackingChecklist();
+            renderMotionTips();
+            lucide.createIcons();
         });
     </script>
 </body>
