@@ -416,6 +416,14 @@
                     <p id="modal-mustdo" class="text-sm text-stone-800 leading-relaxed font-medium"></p>
                 </div>
 
+                <!-- 專屬菜單區塊 (若有) -->
+                <div id="modal-menu-box" class="hidden space-y-2.5">
+                    <h4 class="text-sm font-black text-brand-oliveDark flex items-center gap-1.5">
+                        <i data-lucide="utensils-crossed" class="w-4 h-4 text-brand-orange"></i> 本次外燴專屬菜單
+                    </h4>
+                    <div id="modal-menu-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                </div>
+
                 <!-- 備註(若有) -->
                 <div id="modal-note-box" class="hidden bg-stone-100 rounded-xl p-3 text-xs text-stone-600 flex items-start gap-2">
                     <i data-lucide="info" class="w-4 h-4 text-brand-olive shrink-0 mt-0.5"></i>
@@ -540,8 +548,16 @@
             tiezhilu: {
                 id: 'tiezhilu', type: 'food', day: 'Day 2 晚餐',
                 name: '鐵支路到府外燴（上河圖歡樂聚會）', location: '宜蘭縣冬山鄉（上河圖渡假會館）',
-                desc: '充滿台灣傳統辦桌人情味的在地外燴團隊，主打澎湃豪邁的古早味台菜手路菜，直接在會館內享用最熱鬧的團體聚餐時光！',
-                mustDo: '感受溫馨熱鬧的辦桌氛圍，必嚐料多實在、湯頭鮮甜的傳統海鮮羹、外酥內嫩的炸物拼盤以及火候十足的封肉或米糕，道道展現總鋪師的深厚功力。',
+                desc: '專程安排到府外燴服務，結合精緻西式排餐與澎湃台式海陸佳餚，直接在冬山上河圖渡假會館內享用最熱鬧溫馨的團體聚餐時光！',
+                mustDo: '必嚐軟嫩入味的法式紅酒燉牛肉、香氣四溢的燒烤豬肋排與香草炭烤雞腿排，搭配清蒸蔥蒜鮮魚、海潮白灼鮮蝦以及暖心暖胃的剝皮辣椒雞湯，在山林冬夜裡大快朵頤。',
+                menu: [
+                    { category: '時蔬', items: ['彩椒綠花椰佐胡麻醬', '上湯娃娃菜', '煙燻鴨胸佐時蔬'] },
+                    { category: '湯品', items: ['剝皮辣椒雞湯'] },
+                    { category: '肉品', items: ['法式紅酒燉牛肉', '燒烤豬肋排', '香草炭烤雞腿排'] },
+                    { category: '海鮮', items: ['清蒸蔥蒜鮮魚', '海潮白灼鮮蝦'] },
+                    { category: '主食（擇一）', items: ['黃金火腿炒飯 / 古早味肉絲炒米粉'] },
+                    { category: '甜品', items: ['季節時令水果盤'] }
+                ],
                 mapQuery: '冬山 上河圖渡假會館'
             },
             fenniaolin: {
@@ -622,7 +638,7 @@
                     { time: '12:30 - 13:40', title: '【午餐】太平山莊餐廳', desc: '高山山林團體合菜，品嚐清甜高冷時蔬', category: 'food', placeId: 'taiping_food' },
                     { time: '13:40 - 15:30', title: '蹦蹦車體驗 / 檜木林散步', desc: '註：蹦蹦車每日 07:00 於太平山站開始現場售票', category: 'spot', placeId: 'taipingshan' },
                     { time: '17:30', title: '夜宿：上河圖渡假會館', desc: '冬山精品渡假會館 Check-in 休憩', category: 'hotel', placeId: 'shanghetu' },
-                    { time: '18:30 - 21:00', title: '【晚餐】冬山・上河圖渡假會館外燴', desc: '享用鐵支路到府外燴，溫馨歡樂聚會時光', category: 'food', placeId: 'tiezhilu' }
+                    { time: '18:30 - 21:00', title: '【晚餐】冬山・上河圖渡假會館外燴', desc: '享用紅酒燉牛肉、豬肋排、剝皮辣椒雞湯等澎湃外燴（點此看完整菜單）', category: 'food', placeId: 'tiezhilu' }
                 ]
             },
             {
@@ -1089,6 +1105,23 @@
             document.getElementById('modal-location').innerHTML = `<i data-lucide="map-pin" class="w-3.5 h-3.5"></i> ${place.location}`;
             document.getElementById('modal-desc').textContent = place.desc;
             document.getElementById('modal-mustdo').textContent = place.mustDo;
+
+            // 渲染專屬菜單 (若有)
+            const menuBox = document.getElementById('modal-menu-box');
+            const menuList = document.getElementById('modal-menu-list');
+            if (place.menu && place.menu.length > 0) {
+                menuList.innerHTML = place.menu.map(group => `
+                    <div class="bg-brand-creamSoft border border-brand-olive/20 rounded-xl p-3">
+                        <div class="inline-block text-xs font-black text-brand-oliveDark bg-brand-olive/10 px-2 py-0.5 rounded-md mb-1.5">${group.category}</div>
+                        <ul class="space-y-1 text-xs md:text-sm text-stone-700 font-medium">
+                            ${group.items.map(dish => `<li class="flex items-start gap-1.5"><span class="text-brand-orange font-bold">•</span><span>${dish}</span></li>`).join('')}
+                        </ul>
+                    </div>
+                `).join('');
+                menuBox.classList.remove('hidden');
+            } else {
+                menuBox.classList.add('hidden');
+            }
 
             const noteBox = document.getElementById('modal-note-box');
             if (place.note) {
